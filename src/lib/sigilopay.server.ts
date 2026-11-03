@@ -1,5 +1,8 @@
-const API_BASE = "https://app.sigilopay.com.br/api/v1";
 import { assertLivePaymentsAuthorized, livePaymentsAuthorized } from "./payment-safety.server";
+const API_BASE = "https://app.sigilopay.com.br/api/v1";
+// Fixed integration URL: provider reuses this registration for every identifier.
+// Never derive it from preview hosts, incoming headers, or transaction IDs.
+export const SIGILOPAY_CALLBACK_URL = "https://sigilopay-key-bridge.lovable.app/api/public/sigilopay-webhook";
 
 export type SigiloPayClient = {
   name: string;
@@ -41,6 +44,7 @@ export async function createPixCharge(input: {
       identifier: input.identifier,
       amount: input.amount,
       client: input.client,
+      callbackUrl: SIGILOPAY_CALLBACK_URL,
     }),
   });
 
