@@ -24,6 +24,7 @@ describe("Real Pix with safe mocked transport", () => {
     expect(livePaymentsAuthorized()).toBe(true);
   });
   it("reuses one persistent callback without any webhook registration requests", async () => {
+    expect(SIGILOPAY_CALLBACK_URL).toBe("https://sigilopay-key-bridge.lovable.app/api/public/sigilopay-webhook");
     vi.stubEnv("SIGILOPAY_PUBLIC_KEY", "test-only"); vi.stubEnv("SIGILOPAY_SECRET_KEY", "test-only");
     const fetchMock = vi.fn(async () => Response.json({ transactionId: "test-id", pix: { code: "TEST-ONLY-NOT-PAYABLE" } }));
     vi.stubGlobal("fetch", fetchMock);
