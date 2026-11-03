@@ -14,7 +14,84 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      app_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
+      pix_charges: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          customer_document: string
+          customer_email: string
+          customer_name: string
+          customer_phone: string
+          id: string
+          identifier: string
+          paid_at: string | null
+          pix_code: string | null
+          pix_key: string | null
+          pix_key_type: string | null
+          review_status: string
+          status: string
+          transaction_id: string | null
+          updated_at: string
+          webhook_token: string | null
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          customer_document: string
+          customer_email: string
+          customer_name: string
+          customer_phone: string
+          id?: string
+          identifier: string
+          paid_at?: string | null
+          pix_code?: string | null
+          pix_key?: string | null
+          pix_key_type?: string | null
+          review_status?: string
+          status?: string
+          transaction_id?: string | null
+          updated_at?: string
+          webhook_token?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          customer_document?: string
+          customer_email?: string
+          customer_name?: string
+          customer_phone?: string
+          id?: string
+          identifier?: string
+          paid_at?: string | null
+          pix_code?: string | null
+          pix_key?: string | null
+          pix_key_type?: string | null
+          review_status?: string
+          status?: string
+          transaction_id?: string | null
+          updated_at?: string
+          webhook_token?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
