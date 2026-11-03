@@ -1,8 +1,9 @@
 # Roadmap
 
-- [ ] Investigar limite de webhooks e consultar cadastros existentes sem alterações
-- [ ] Corrigir fluxo PIX sem cobranças reais, duplicações ou exposição de erros internos
-- [ ] Validar botão e fluxo simulado, mantendo o visual atual
+- [x] Investigar limite de webhooks: callback variava com host; padronizado conforme documentação oficial
+- [ ] Verificar/reutilizar cadastro existente na SigiloPay — bloqueado: nenhuma conexão de gerenciamento disponível, documentação de consulta retorna 403 e consulta somente leitura retorna 404; não criar ou apagar webhooks
+- [x] Corrigir fluxo PIX sem cobranças reais, duplicações ou exposição de erros internos
+- [x] Validar botão e fluxo simulado, mantendo o visual atual (5 testes automatizados; celular e computador)
 
 - [x] Adicionar botão ADM e login seguro em modal
 - [x] Criar painel BTC mobile-first com contador e gráfico
