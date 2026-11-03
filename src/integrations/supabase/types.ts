@@ -92,6 +92,27 @@ export type Database = {
         }
         Relationships: []
       }
+      pix_checkout_requests: {
+        Row: {
+          charge_id: string | null
+          created_at: string
+          payload_fingerprint: string
+          request_id: string
+        }
+        Insert: {
+          charge_id?: string | null
+          created_at?: string
+          payload_fingerprint: string
+          request_id: string
+        }
+        Update: {
+          charge_id?: string | null
+          created_at?: string
+          payload_fingerprint?: string
+          request_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
