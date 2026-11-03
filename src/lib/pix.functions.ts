@@ -56,7 +56,7 @@ export const createPixCharge = createServerFn({ method: "POST" })
       result: async (id) => {
         const { data: row, error } = await supabaseAdmin.from("pix_charges").select("id, amount_cents, pix_code, status").eq("id", id).maybeSingle();
         if (error) throw new Error("Não foi possível consultar a cobrança.");
-        return row ? { chargeId: row.id, amountCents: row.amount_cents, pixCode: row.pix_code, status: isPaidStatus(row.status) ? "PAID" : "PENDING" } : null;
+        return row?.pix_code ? { chargeId: row.id, amountCents: row.amount_cents, pixCode: row.pix_code, status: isPaidStatus(row.status) ? "PAID" : "PENDING" } : null;
       },
       complete: async (id, chargeId) => {
         const { error } = await supabaseAdmin.from("pix_checkout_requests").update({ charge_id: chargeId }).eq("request_id", id);

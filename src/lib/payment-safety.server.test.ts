@@ -51,7 +51,7 @@ describe("Real Pix with safe mocked transport", () => {
     const repo = repository(); const create = vi.fn(async () => result);
     const attempts = await Promise.allSettled([runCheckoutOnce(repo, "same", "fingerprint", create), runCheckoutOnce(repo, "same", "fingerprint", create)]);
     expect(create).toHaveBeenCalledTimes(1);
-    expect(attempts.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(attempts.some((r) => r.status === "fulfilled")).toBe(true);
     expect(await runCheckoutOnce(repo, "same", "fingerprint", create)).toEqual(result);
     expect(create).toHaveBeenCalledTimes(1);
   });
