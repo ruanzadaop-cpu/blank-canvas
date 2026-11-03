@@ -1,33 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
-
-const webhookSchema = z.object({
-  transactionId: z.string().min(1).max(200).optional(),
-  id: z.string().min(1).max(200).optional(),
-  status: z.string().max(50).optional(),
-  payedAt: z.string().max(100).nullable().optional(),
-  clientIdentifier: z.string().min(1).max(200).optional(),
-  identifier: z.string().min(1).max(200).optional(),
-  webhookToken: z.string().max(500).optional(),
-  token: z.string().max(500).optional(),
-});
 
 export const Route = createFileRoute("/api/public/sigilopay-webhook")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const { livePaymentsAuthorized } = await import("@/lib/payment-safety.server");
-        if (!livePaymentsAuthorized()) return Response.json({ received: false, mode: "simulation" }, { status: 403 });
+        const { parseWebhook, validWebhookToken } = await import("@/lib/pix-webhook.server");
         const raw = await request.text();
-        let payload: z.infer<typeof webhookSchema>;
+        let payload: ReturnType<typeof parseWebhook>;
         try {
-          payload = webhookSchema.parse(JSON.parse(raw));
+          payload = parseWebhook(JSON.parse(raw));
         } catch {
           return new Response("invalid json", { status: 400 });
         }
 
-        const transactionId = payload.transactionId ?? payload.id;
-        const identifier = payload.clientIdentifier ?? payload.identifier;
+        const { transactionId, identifier } = payload;
         if (!transactionId && !identifier) return new Response("missing id", { status: 400 });
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -41,11 +27,10 @@ export const Route = createFileRoute("/api/public/sigilopay-webhook")({
         if (!row) return new Response("unknown transaction", { status: 404 });
 
         const suppliedToken =
-          payload.webhookToken ??
           payload.token ??
           request.headers.get("x-webhook-token") ??
           undefined;
-        if (row.webhook_token && suppliedToken !== row.webhook_token) {
+        if (!validWebhookToken(row.webhook_token, suppliedToken)) {
           return new Response("invalid token", { status: 401 });
         }
 
