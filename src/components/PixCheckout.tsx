@@ -3,7 +3,8 @@ import { Check, Copy, Loader2, QrCode, X } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import QRCode from "qrcode";
-import { createPixCharge, getPixChargeStatus, type PixChargeView, type PixKeyType } from "@/lib/pix.functions";
+import { createPixCharge, getPixChargeStatus } from "@/lib/pix.functions";
+import type { PixChargeView, PixKeyType } from "@/lib/pix-types";
 
 type Props = {
   option: { deposit: string; returnValue: string; amountCents: number };
@@ -46,6 +47,7 @@ export function PixCheckout({ option, defaultName, onClose }: Props) {
   const [qr, setQr] = useState("");
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const submissionInFlight = useRef(false);
 
   useEffect(() => {
     if (!charge) return;
@@ -70,7 +72,7 @@ export function PixCheckout({ option, defaultName, onClose }: Props) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting) return;
+    if (submissionInFlight.current || charge) return;
     setError("");
     if (!pixKeyType) {
       setError("Selecione o tipo da sua chave Pix.");
@@ -81,6 +83,7 @@ export function PixCheckout({ option, defaultName, onClose }: Props) {
       setError(keyError);
       return;
     }
+    submissionInFlight.current = true;
     setSubmitting(true);
     try {
       const result = await createCharge({
@@ -92,9 +95,10 @@ export function PixCheckout({ option, defaultName, onClose }: Props) {
         },
       });
       setCharge(result);
-    } catch (cause) {
-      setError(cause instanceof Error && cause.message ? cause.message : "Não foi possível gerar o PIX.");
+    } catch {
+      setError("Não foi possível gerar o PIX. Tente novamente mais tarde.");
     } finally {
+      submissionInFlight.current = false;
       setSubmitting(false);
     }
   }

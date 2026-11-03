@@ -11,5 +11,9 @@
 
 ## Regras do projeto
 
+- Payment authorization and non-payable simulation live in `payment-safety.server.ts`; all charge/status/webhook paths must respect this server-only gate so test traffic cannot create financial transactions.
+- Shared PIX enums and types live in `pix-types.ts`, keeping runtime constants out of server-function client stubs.
+- Payment requests omit per-charge callback registration; provider webhooks are configured once outside checkout to avoid exhausting the account webhook quota.
+
 - Arquivos `src/lib/*.functions.ts` só podem exportar funções criadas com `createServerFn`; helpers server-side (ex.: verificação de admin) ficam locais ou em módulos `.server.ts`. Exportar outra coisa quebra o stub de cliente e derruba as rotas que importam o arquivo (erro "Import denied in client environment").
 - Configurações operacionais do site (ex.: bloqueio da opção de depósito de R$ 90, chave `option_90_blocked`) ficam na tabela `public.app_settings` (chave/valor), com leitura pública via política SELECT e escrita somente por server functions protegidas por `assertAdmin`.

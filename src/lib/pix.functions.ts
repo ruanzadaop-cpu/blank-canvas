@@ -1,8 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
-
-const FALLBACK_ORIGIN = "https://project--3df8134e-2e48-4c93-8989-54c0929f29ba.lovable.app";
+import { PIX_KEY_TYPES, type PixChargeView } from "./pix-types";
 
 // Dados de contato de preenchimento exigidos pela API da SigiloPay.
 // A tela de identificação coleta somente nome completo e chave Pix.
@@ -12,9 +10,6 @@ const GATEWAY_PLACEHOLDER = {
   document: "52998224725",
 } as const;
 
-export const PIX_KEY_TYPES = ["CPF", "TELEFONE", "EMAIL", "ALEATORIA"] as const;
-export type PixKeyType = (typeof PIX_KEY_TYPES)[number];
-
 const createSchema = z.object({
   amountCents: z.number().int().min(100).max(100000000),
   name: z.string().trim().min(3).max(120),
@@ -22,26 +17,17 @@ const createSchema = z.object({
   pixKeyType: z.enum(PIX_KEY_TYPES),
 });
 
-export type PixChargeView = {
-  chargeId: string;
-  amountCents: number;
-  pixCode: string;
-  status: "PENDING" | "PAID";
-};
-
-function webhookOrigin(): string {
-  try {
-    const host = getRequest().headers.get("host");
-    if (host && !host.startsWith("localhost") && !host.startsWith("127.")) return `https://${host}`;
-  } catch {
-    /* sem request disponível */
-  }
-  return FALLBACK_ORIGIN;
-}
-
 export const createPixCharge = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => createSchema.parse(data))
   .handler(async ({ data }): Promise<PixChargeView> => {
+    const { livePaymentsAuthorized, createSimulatedCharge } = await import("./payment-safety.server");
+    if (!livePaymentsAuthorized()) {
+      const { getDepositOptionAvailability } = await import("./option-settings.functions");
+      if (data.amountCents === 9000 && (await getDepositOptionAvailability()).option90Blocked) {
+        throw new Error("Opção temporariamente indisponível.");
+      }
+      return createSimulatedCharge(data.amountCents);
+    }
     const { createPixCharge: createRemoteCharge } = await import("./sigilopay.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -67,7 +53,6 @@ export const createPixCharge = createServerFn({ method: "POST" })
         phone: GATEWAY_PLACEHOLDER.phone,
         document: GATEWAY_PLACEHOLDER.document,
       },
-      callbackUrl: `${webhookOrigin()}/api/public/sigilopay-webhook`,
     });
 
     const { data: row, error } = await supabaseAdmin
@@ -103,8 +88,10 @@ export const createPixCharge = createServerFn({ method: "POST" })
   });
 
 export const getPixChargeStatus = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => z.object({ chargeId: z.string().uuid() }).parse(data))
+  .inputValidator((data: unknown) => z.object({ chargeId: z.union([z.string().uuid(), z.string().regex(/^sim-[0-9a-f-]{36}$/)]) }).parse(data))
   .handler(async ({ data }): Promise<{ status: "PENDING" | "PAID" }> => {
+    const { livePaymentsAuthorized, simulationStatus } = await import("./payment-safety.server");
+    if (data.chargeId.startsWith("sim-") || !livePaymentsAuthorized()) return simulationStatus();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { fetchTransactionStatus, isPaidStatus } = await import("./sigilopay.server");
 

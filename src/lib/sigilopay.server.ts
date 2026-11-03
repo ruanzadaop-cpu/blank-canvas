@@ -1,4 +1,5 @@
 const API_BASE = "https://app.sigilopay.com.br/api/v1";
+import { assertLivePaymentsAuthorized, livePaymentsAuthorized } from "./payment-safety.server";
 
 export type SigiloPayClient = {
   name: string;
@@ -31,8 +32,8 @@ export async function createPixCharge(input: {
   identifier: string;
   amount: number;
   client: SigiloPayClient;
-  callbackUrl: string;
 }): Promise<SigiloPayCreateResult> {
+  assertLivePaymentsAuthorized();
   const response = await fetch(`${API_BASE}/gateway/pix/receive`, {
     method: "POST",
     headers: credentials(),
@@ -40,7 +41,6 @@ export async function createPixCharge(input: {
       identifier: input.identifier,
       amount: input.amount,
       client: input.client,
-      callbackUrl: input.callbackUrl,
     }),
   });
 
@@ -55,8 +55,8 @@ export async function createPixCharge(input: {
     | null;
 
   if (!response.ok || !payload?.transactionId || !payload?.pix?.code) {
-    console.error("SigiloPay create charge failed", response.status, payload?.message ?? "");
-    throw new Error(payload?.message ?? "Não foi possível gerar a cobrança PIX.");
+    console.error("SigiloPay create charge failed", response.status);
+    throw new Error("Não foi possível gerar a cobrança PIX. Tente novamente mais tarde.");
   }
 
   return {
@@ -71,6 +71,7 @@ export async function createPixCharge(input: {
 export async function fetchTransactionStatus(
   transactionId: string,
 ): Promise<{ status: string; payedAt: string | null } | null> {
+  if (!livePaymentsAuthorized()) return null;
   const response = await fetch(
     `${API_BASE}/gateway/transactions?id=${encodeURIComponent(transactionId)}`,
     { headers: credentials() },
