@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "bun:test";
+import { afterEach, describe, expect, it } from "vitest";
 import { createSimulatedCharge, livePaymentsAuthorized, simulationStatus } from "./payment-safety.server";
 import { createPixCharge, fetchTransactionStatus } from "./sigilopay.server";
 

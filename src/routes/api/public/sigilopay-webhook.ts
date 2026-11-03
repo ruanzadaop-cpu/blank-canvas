@@ -29,7 +29,6 @@ export const Route = createFileRoute("/api/public/sigilopay-webhook")({
         const transactionId = payload.transactionId ?? payload.id;
         const identifier = payload.clientIdentifier ?? payload.identifier;
         if (!transactionId && !identifier) return new Response("missing id", { status: 400 });
-        if (!transactionId && !identifier) return new Response("missing id", { status: 400 });
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { fetchTransactionStatus, isPaidStatus } = await import("@/lib/sigilopay.server");
