@@ -32,6 +32,6 @@ export function validWebhookToken(expected: string | null, supplied: string | un
   const left = new TextEncoder().encode(expected);
   const right = new TextEncoder().encode(supplied);
   let difference = left.length ^ right.length;
-  for (let i = 0; i < left.length; i++) difference |= left[i] ^ (right[i] ?? 0);
+  for (let i = 0; i < left.length; i++) difference |= (left[i] ?? 0) ^ (right[i] ?? 0);
   return difference === 0;
 }
