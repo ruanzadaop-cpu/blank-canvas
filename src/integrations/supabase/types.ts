@@ -10,88 +10,11 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.17"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
-      app_settings: {
-        Row: {
-          key: string
-          updated_at: string
-          value: string
-        }
-        Insert: {
-          key: string
-          updated_at?: string
-          value: string
-        }
-        Update: {
-          key?: string
-          updated_at?: string
-          value?: string
-        }
-        Relationships: []
-      }
-      pix_charges: {
-        Row: {
-          amount_cents: number
-          created_at: string
-          customer_document: string
-          customer_email: string
-          customer_name: string
-          customer_phone: string
-          id: string
-          identifier: string
-          paid_at: string | null
-          pix_code: string | null
-          pix_key: string | null
-          pix_key_type: string | null
-          review_status: string
-          status: string
-          transaction_id: string | null
-          updated_at: string
-          webhook_token: string | null
-        }
-        Insert: {
-          amount_cents: number
-          created_at?: string
-          customer_document: string
-          customer_email: string
-          customer_name: string
-          customer_phone: string
-          id?: string
-          identifier: string
-          paid_at?: string | null
-          pix_code?: string | null
-          pix_key?: string | null
-          pix_key_type?: string | null
-          review_status?: string
-          status?: string
-          transaction_id?: string | null
-          updated_at?: string
-          webhook_token?: string | null
-        }
-        Update: {
-          amount_cents?: number
-          created_at?: string
-          customer_document?: string
-          customer_email?: string
-          customer_name?: string
-          customer_phone?: string
-          id?: string
-          identifier?: string
-          paid_at?: string | null
-          pix_code?: string | null
-          pix_key?: string | null
-          pix_key_type?: string | null
-          review_status?: string
-          status?: string
-          transaction_id?: string | null
-          updated_at?: string
-          webhook_token?: string | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Views: {
       [_ in never]: never
