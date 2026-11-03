@@ -11,6 +11,7 @@ const GATEWAY_PLACEHOLDER = {
 } as const;
 
 const createSchema = z.object({
+  requestId: z.string().uuid().optional(),
   amountCents: z.number().int().min(100).max(100000000),
   name: z.string().trim().min(3).max(120),
   pixKey: z.string().trim().min(3).max(200),
@@ -20,29 +21,49 @@ const createSchema = z.object({
 export const createPixCharge = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => createSchema.parse(data))
   .handler(async ({ data }): Promise<PixChargeView> => {
-    const { livePaymentsAuthorized, createSimulatedCharge } = await import("./payment-safety.server");
-    if (!livePaymentsAuthorized()) {
-      const { getDepositOptionAvailability } = await import("./option-settings.functions");
-      if (data.amountCents === 9000 && (await getDepositOptionAvailability()).option90Blocked) {
-        throw new Error("Opção temporariamente indisponível.");
-      }
-      return createSimulatedCharge(data.amountCents);
-    }
-    const { createPixCharge: createRemoteCharge } = await import("./sigilopay.server");
+    const { createPixCharge: createRemoteCharge, isPaidStatus } = await import("./sigilopay.server");
+    const { runCheckoutOnce, checkoutFingerprint } = await import("./pix-idempotency.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     // Validação server-side: impede criar cobrança da opção 90 enquanto bloqueada,
     // mesmo em requisição direta fora da interface.
     if (data.amountCents === 9000) {
-      const { data: setting } = await supabaseAdmin
+      const { data: setting, error } = await supabaseAdmin
         .from("app_settings")
         .select("value")
         .eq("key", "option_90_blocked")
         .maybeSingle();
+      if (error) throw new Error("Não foi possível verificar disponibilidade.");
       if (setting?.value === "true") throw new Error("Opção temporariamente indisponível.");
     }
 
-    const identifier = `crypto-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    // Legacy clients also share a short-lived, payload-specific reservation.
+    const { requestId: suppliedId, ...paymentData } = data;
+    const fingerprint = await checkoutFingerprint(paymentData);
+    const legacyHash = await checkoutFingerprint([fingerprint, Math.floor(Date.now() / 300000)]);
+    const requestId = suppliedId ?? `${legacyHash.slice(0, 8)}-${legacyHash.slice(8, 12)}-4${legacyHash.slice(13, 16)}-8${legacyHash.slice(17, 20)}-${legacyHash.slice(20, 32)}`;
+    return runCheckoutOnce({
+      reserve: async (id, payloadFingerprint) => {
+        const { error } = await supabaseAdmin.from("pix_checkout_requests").insert({ request_id: id, payload_fingerprint: payloadFingerprint });
+        if (error && error.code !== "23505") throw new Error("Não foi possível iniciar o pagamento.");
+        return !error;
+      },
+      read: async (id) => {
+        const { data: reservation, error } = await supabaseAdmin.from("pix_checkout_requests").select("payload_fingerprint, charge_id").eq("request_id", id).maybeSingle();
+        if (error) throw new Error("Não foi possível consultar o pagamento.");
+        return reservation;
+      },
+      result: async (id) => {
+        const { data: row, error } = await supabaseAdmin.from("pix_charges").select("id, amount_cents, pix_code, status").eq("id", id).maybeSingle();
+        if (error) throw new Error("Não foi possível consultar a cobrança.");
+        return row ? { chargeId: row.id, amountCents: row.amount_cents, pixCode: row.pix_code, status: isPaidStatus(row.status) ? "PAID" : "PENDING" } : null;
+      },
+      complete: async (id, chargeId) => {
+        const { error } = await supabaseAdmin.from("pix_checkout_requests").update({ charge_id: chargeId }).eq("request_id", id);
+        if (error) throw new Error("Não foi possível concluir o registro do pagamento.");
+      },
+    }, requestId, fingerprint, async () => {
+    const identifier = `crypto-${requestId}`;
 
     const charge = await createRemoteCharge({
       identifier,
@@ -83,15 +104,14 @@ export const createPixCharge = createServerFn({ method: "POST" })
       chargeId: row.id,
       amountCents: data.amountCents,
       pixCode: charge.pixCode,
-      status: "PENDING",
+      status: isPaidStatus(charge.status) ? "PAID" : "PENDING",
     };
+    });
   });
 
 export const getPixChargeStatus = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => z.object({ chargeId: z.union([z.string().uuid(), z.string().regex(/^sim-[0-9a-f-]{36}$/)]) }).parse(data))
+  .inputValidator((data: unknown) => z.object({ chargeId: z.string().uuid() }).parse(data))
   .handler(async ({ data }): Promise<{ status: "PENDING" | "PAID" }> => {
-    const { livePaymentsAuthorized, simulationStatus } = await import("./payment-safety.server");
-    if (data.chargeId.startsWith("sim-") || !livePaymentsAuthorized()) return simulationStatus();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { fetchTransactionStatus, isPaidStatus } = await import("./sigilopay.server");
 

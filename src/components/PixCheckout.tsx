@@ -48,6 +48,7 @@ export function PixCheckout({ option, defaultName, onClose }: Props) {
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const submissionInFlight = useRef(false);
+  const checkoutRequest = useRef<string | null>(null);
 
   useEffect(() => {
     if (!charge) return;
@@ -84,10 +85,12 @@ export function PixCheckout({ option, defaultName, onClose }: Props) {
       return;
     }
     submissionInFlight.current = true;
+    checkoutRequest.current ??= crypto.randomUUID();
     setSubmitting(true);
     try {
       const result = await createCharge({
         data: {
+          requestId: checkoutRequest.current,
           amountCents: option.amountCents,
           name: name.trim(),
           pixKey: pixKey.trim(),
@@ -95,6 +98,7 @@ export function PixCheckout({ option, defaultName, onClose }: Props) {
         },
       });
       setCharge(result);
+      setPaid(result.status === "PAID");
     } catch {
       setError("Não foi possível gerar o PIX. Tente novamente mais tarde.");
     } finally {

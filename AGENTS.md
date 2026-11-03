@@ -11,7 +11,8 @@
 
 ## Regras do projeto
 
-- Payment authorization and non-payable simulation live in `payment-safety.server.ts`; all charge/status/webhook paths must respect this server-only gate so test traffic cannot create financial transactions.
+- Payment authorization lives in `payment-safety.server.ts`; production uses real provider calls and tests mock transport rather than replace checkout with simulations.
+- Checkout reservations use the service-role-only `pix_checkout_requests` table and `pix-idempotency.server.ts`; atomic unique inserts prevent concurrent duplicate charges across server instances, and uncertain attempts are never automatically reissued.
 - Shared PIX enums and types live in `pix-types.ts`, keeping runtime constants out of server-function client stubs.
 - Payment callbacks use one canonical integration URL, never request hosts or transaction IDs, because SigiloPay reuses registrations by callback URL; any account webhook setup occurs outside checkout.
 
