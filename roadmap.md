@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Restaurar cobranças Pix reais e confirmação automática conforme nova autorização
+- [ ] Reutilizar callback persistente e impedir requisições simultâneas duplicadas
+- [ ] Validar com respostas do provedor simuladas sem criar cobranças reais nos testes
+
 - [x] Investigar limite de webhooks: callback variava com host; padronizado conforme documentação oficial
 - [ ] Verificar/reutilizar cadastro existente na SigiloPay — bloqueado: nenhuma conexão de gerenciamento disponível, documentação de consulta retorna 403 e consulta somente leitura retorna 404; não criar ou apagar webhooks
 - [x] Corrigir fluxo PIX sem cobranças reais, duplicações ou exposição de erros internos
