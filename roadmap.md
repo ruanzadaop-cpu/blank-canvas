@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Investigar limite de webhooks e consultar cadastros existentes sem alterações
+- [ ] Corrigir fluxo PIX sem cobranças reais, duplicações ou exposição de erros internos
+- [ ] Validar botão e fluxo simulado, mantendo o visual atual
+
 - [x] Adicionar botão ADM e login seguro em modal
 - [x] Criar painel BTC mobile-first com contador e gráfico
 - [x] Criar telas Extrato, Transferência, Convidado e Perfil
