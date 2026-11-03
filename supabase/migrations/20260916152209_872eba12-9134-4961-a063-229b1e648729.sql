@@ -1,0 +1,1 @@
+CREATE POLICY "Acesso somente pelo servidor" ON public.pix_charges FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);

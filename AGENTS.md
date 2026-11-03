@@ -8,3 +8,8 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Regras do projeto
+
+- Arquivos `src/lib/*.functions.ts` só podem exportar funções criadas com `createServerFn`; helpers server-side (ex.: verificação de admin) ficam locais ou em módulos `.server.ts`. Exportar outra coisa quebra o stub de cliente e derruba as rotas que importam o arquivo (erro "Import denied in client environment").
+- Configurações operacionais do site (ex.: bloqueio da opção de depósito de R$ 90, chave `option_90_blocked`) ficam na tabela `public.app_settings` (chave/valor), com leitura pública via política SELECT e escrita somente por server functions protegidas por `assertAdmin`.

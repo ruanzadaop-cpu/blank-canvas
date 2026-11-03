@@ -1,0 +1,1 @@
+ALTER TABLE public.pix_charges ADD COLUMN review_status text NOT NULL DEFAULT 'PENDENTE';

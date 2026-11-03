@@ -1,24 +1,216 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, Check, LockKeyhole, ShieldCheck } from "lucide-react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import { depositOptions, securityItems, testimonials } from "../lib/crypto-content";
+import { PixCheckout } from "../components/PixCheckout";
+import { getDepositOptionAvailability } from "../lib/option-settings.functions";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Crypto | Multiplique seu depósito" },
+      { name: "description", content: "Plataforma de depósitos e retornos com experiência segura e transparente." },
+      { property: "og:title", content: "Crypto | Multiplique seu depósito" },
+      { property: "og:description", content: "Escolha seu depósito e acompanhe seu retorno pela plataforma Crypto." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const particles = [
+  [3, 18, 7, 0], [15, 74, 14, 2], [28, 91, 10, 5], [69, 22, 8, 3],
+  [86, 61, 13, 1], [62, 84, 11, 6], [43, 46, 6, 4], [96, 38, 7, 7],
+] as const;
+
+
 function Index() {
+  const [stage, setStage] = useState<"intro" | "outro" | "signup" | "leaving" | "warp" | "bonus" | "main">("intro");
+  const [introStep, setIntroStep] = useState(0);
+  const [name, setName] = useState("");
+  const [registeredName, setRegisteredName] = useState("");
+  const [selected, setSelected] = useState(4);
+  const [checkoutIndex, setCheckoutIndex] = useState<number | null>(null);
+  const [option90Blocked, setOption90Blocked] = useState(false);
+  const initial = useMemo(() => registeredName.trim().charAt(0).toUpperCase() || "R", [registeredName]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => {
+      getDepositOptionAvailability()
+        .then((r) => { if (!cancelled) setOption90Blocked(r.option90Blocked); })
+        .catch(() => { /* mantém o estado atual */ });
+    };
+    load();
+    const id = setInterval(load, 15000);
+    return () => { cancelled = true; clearInterval(id); };
+  }, []);
+
+  useEffect(() => {
+    const t = [
+      setTimeout(() => setIntroStep(1), 1300),
+      setTimeout(() => setStage("outro"), 3000),
+      setTimeout(() => setStage("signup"), 3700),
+    ];
+    return () => t.forEach(clearTimeout);
+  }, []);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const cleanName = name.trim();
+    if (!cleanName) return;
+    if (stage !== "signup") return;
+    setRegisteredName(cleanName);
+    setStage("leaving");
+    setTimeout(() => { setStage("warp"); window.scrollTo({ top: 0 }); }, 380);
+    setTimeout(() => setStage("bonus"), 1250);
+  }
+
+  function showValues() {
+    setStage("main");
+    window.scrollTo({ top: 0 });
+  }
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main className="crypto-page">
+      <div className="crypto-grid" aria-hidden="true" />
+      <div className="crypto-aurora" aria-hidden="true" />
+      <div className="particles" aria-hidden="true">
+        {particles.map(([left, top, size, delay], index) => (
+          <i key={index} style={{ left: `${left}%`, top: `${top}%`, width: size, height: size, animationDelay: `${delay}s` }} />
+        ))}
+      </div>
+
+      {stage === "intro" || stage === "outro" ? (
+        <section className={`lx-splash${stage === "outro" ? " lx-out" : ""}`} aria-live="polite" aria-label="Carregando">
+          <div className="lx-glow" aria-hidden="true" />
+          <div className={`lx-splash-logo${introStep ? " lx-step2" : ""}`}>
+            <span className="lx-ring" aria-hidden="true" />
+            <BrandLogo />
+          </div>
+          <strong className={`lx-wordmark${introStep ? " lx-show" : ""}`}>CRYPTO</strong>
+        </section>
+      ) : stage === "warp" ? (
+        <section className="lx-warp" aria-live="polite">
+          <div className="lx-warp-glow" aria-hidden="true" />
+          <div className="lx-warp-particles" aria-hidden="true">
+            {Array.from({ length: 14 }, (_, i) => (
+              <i key={i} style={{ transform: `rotate(${i * (360 / 14)}deg)`, animationDelay: `${(i % 5) * 40}ms` }} />
+            ))}
+          </div>
+          <p className="lx-warp-hello">Olá, <strong>{registeredName}</strong></p>
+        </section>
+      ) : stage === "signup" || stage === "leaving" ? (
+        <section className={`lx-screen lx-signup${stage === "leaving" ? " lx-leaving" : ""}`} aria-labelledby="signup-title">
+          <h1 id="signup-title" className="lx-welcome">BEM VINDO</h1>
+          <form className="lx-card" onSubmit={handleSubmit}>
+            <p className="lx-eyebrow">CADASTRE-SE</p>
+            <label className="sr-only" htmlFor="full-name">Seu nome</label>
+            <input id="full-name" className="lx-input" value={name} onChange={(event) => setName(event.target.value)} placeholder="Seu nome" autoComplete="name" />
+            <button className={`lx-button${name.trim() ? " lx-ready" : ""}`} type="submit">
+              <span>CONTINUAR</span><ArrowRight aria-hidden="true" />
+            </button>
+            <div className="lx-trust">
+              <span><ShieldCheck />Seguro</span><span><LockKeyhole />Criptografado</span><span><Check />Verificado</span>
+            </div>
+          </form>
+        </section>
+      ) : stage === "bonus" ? (
+        <section className="lx-screen lx-bonus" aria-labelledby="bonus-title">
+          <div className="lx-bonus-mark" aria-hidden="true"><BrandLogo /></div>
+          <h1 id="bonus-title" className="lx-bonus-title">RECEBA SEU<br /><em>BÔNUS</em> DE<br />IMEDIATO</h1>
+          <div className="lx-meter">
+            <div className="lx-meter-row"><span>16.683 DEPOSITANTES</span><strong>83%</strong></div>
+            <div className="lx-meter-bar"><i /></div>
+          </div>
+          <button type="button" className="lx-button lx-ready" onClick={showValues}>VER VALORES</button>
+        </section>
+      ) : (
+        <div className="content-shell lx-main">
+          <header className="profile-pill">
+            <span className="avatar">{initial}</span>
+            <span><small>OLÁ,</small><strong>{registeredName}</strong></span>
+          </header>
+
+          <section className="promise-card">
+            <h1>Multiplique seu depósito</h1>
+            <p>RECEBA O VALOR DO RETORNO EM ATÉ 1 MINUTO.</p>
+          </section>
+
+          <section className="deposit-section" aria-labelledby="deposit-title">
+            <h2 id="deposit-title">ESCOLHA O VALOR DE <em>DEPÓSITO</em></h2>
+            <div className="gold-dash" />
+            <div className="deposit-list">
+              {depositOptions.map((option, index) => {
+                const blocked = index === 0 && option90Blocked;
+                return (
+                  <button
+                    key={option.deposit}
+                    style={{ animationDelay: `${120 + index * 70}ms` }}
+                    type="button"
+                    aria-pressed={selected === index}
+                    aria-disabled={blocked}
+                    disabled={blocked}
+                    className={`deposit-option ${option.featured || selected === index ? "featured" : ""}${blocked ? " blocked" : ""}`}
+                    onClick={() => { if (blocked) return; setSelected(index); setCheckoutIndex(index); }}
+                  >
+                    <strong>
+                      {option.deposit}
+                      {blocked ? <em className="deposit-option-note">ESGOTADO</em> : null}
+                    </strong>
+                    <span>RETORNO</span><strong>{option.returnValue}</strong>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {checkoutIndex !== null && depositOptions[checkoutIndex] ? (
+            <PixCheckout
+              option={depositOptions[checkoutIndex]}
+              defaultName={registeredName}
+              onClose={() => setCheckoutIndex(null)}
+            />
+          ) : null}
+
+          <section className="reviews-section" aria-labelledby="reviews-title">
+            <h2 id="reviews-title">QUEM JÁ RECEBEU NA PLATAFORMA</h2>
+            <p className="review-count">+ 283 MIL AVALIAÇÕES POSITIVAS</p>
+            <div className="review-list">
+              {testimonials.map((testimonial) => (
+                <article className="review-card" key={testimonial.name}>
+                  <div className="verified"><ShieldCheck /> VERIFICADO</div>
+                  <div className="review-heading"><h3>{testimonial.name}</h3><span aria-label="5 estrelas">★★★★★</span></div>
+                  <p>{testimonial.text}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section className="security-card" aria-labelledby="security-title">
+            <h2 id="security-title">SEGURANÇA &amp; CONFIANÇA</h2>
+            <p>Nossa plataforma foi desenvolvida para oferecer uma experiência segura, transparente e confiável do início ao fim.</p>
+            <ul>{securityItems.map((item) => <li key={item}><Check /> <strong>{item}</strong></li>)}</ul>
+            <strong className="security-final">Sua confiança é nossa prioridade.</strong>
+          </section>
+          <Link className="adm-trigger" to="/admin">ADM</Link>
+        </div>
+      )}
+    </main>
+  );
+}
+
+function BrandLogo() {
+  return (
+    <svg className="lx-logo" viewBox="0 0 100 110" aria-hidden="true">
+      <defs>
+        <linearGradient id="lxg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff3b0" /><stop offset=".45" stopColor="#e8b93a" /><stop offset="1" stopColor="#8a5a12" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#lxg)" d="M22 8h36c16 0 26 9 26 22 0 8-4 14-11 18 10 3 16 11 16 21 0 16-12 28-30 28H22l12-14h24c8 0 13-5 13-12s-5-12-13-12H40l10-13h6c7 0 11-4 11-10s-4-10-11-10H38v58L22 97z" />
+      <path fill="#5a3a0a" opacity=".45" d="M38 18v58l-16 21V8z" />
+    </svg>
   );
 }
