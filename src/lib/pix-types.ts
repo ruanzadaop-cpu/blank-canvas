@@ -1,5 +1,5 @@
 export const PIX_KEY_TYPES = ["CPF", "TELEFONE", "EMAIL", "ALEATORIA"] as const;
-export const GATEWAY_IDS = ["atenaspay", "sigilopay"] as const;
+export const GATEWAY_IDS = ["paradisepags", "sigilopay"] as const;
 export type GatewayId = (typeof GATEWAY_IDS)[number];
 export type GatewaySettings = { active: GatewayId; enabled: Record<GatewayId, boolean> };
 export type PixKeyType = (typeof PIX_KEY_TYPES)[number];
