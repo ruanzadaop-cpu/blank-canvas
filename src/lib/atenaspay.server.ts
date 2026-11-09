@@ -27,7 +27,8 @@ export async function createAtenasPixCharge(input: {
     | null;
   const tx = payload?.transaction;
   if (!response.ok || !tx?.id || !tx.pix_copia_cola) {
-    console.error("Atenas Pay create charge failed", response.status, String(payload?.error ?? "sem mensagem").slice(0, 200), "amount=", input.amount);
+    const code = (payload as { code?: string } | null)?.code ?? "";
+    console.error(`Atenas Pay create charge failed status=${response.status} code=${code} amount=${input.amount} message=${String(payload?.error ?? "sem mensagem").slice(0, 200)}`);
     throw new Error("Não foi possível gerar a cobrança PIX. Tente novamente mais tarde.");
   }
   return { transactionId: tx.id, status: tx.status ?? "pending", pixCode: tx.pix_copia_cola };
