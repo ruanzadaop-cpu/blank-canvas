@@ -23,6 +23,7 @@ export async function createParadisePixCharge(input: {
     headers: headers(),
     body: JSON.stringify({
       amount: input.amountCents,
+      productHash: process.env["PARADISEPAGS_PRODUCT_HASH"],
       description: input.description,
       reference: input.reference,
       customer: input.customer,
