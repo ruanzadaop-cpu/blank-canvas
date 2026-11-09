@@ -12,8 +12,8 @@ export const Route = createFileRoute("/api/public/paradisepags-webhook")({
         } catch {
           return new Response("invalid json", { status: 400 });
         }
-        const transactionId = body.transaction_id ?? body.id;
-        const reference = body.external_id ?? body.reference;
+        const transactionId = body["transaction_id"] ?? body["id"];
+        const reference = body["external_id"] ?? body["reference"];
         if (!transactionId && !reference) return new Response("missing id", { status: 400 });
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
