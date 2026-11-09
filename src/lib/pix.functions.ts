@@ -66,13 +66,18 @@ export const createPixCharge = createServerFn({ method: "POST" })
     const { loadGatewaySettings } = await import("./payment-gateway.server");
     const gateways = await loadGatewaySettings();
     if (!gateways.enabled[gateways.active]) throw new Error("Pagamentos temporariamente indisponíveis.");
-    const useAtenas = gateways.active === "atenaspay";
-    const identifier = `${useAtenas ? "atenas" : "crypto"}-${requestId}`;
+    const useParadise = gateways.active === "paradisepags";
+    const identifier = `${useParadise ? "paradise" : "crypto"}-${requestId}`;
 
-    const charge = useAtenas
+    const charge = useParadise
       ? await (async () => {
-          const { createAtenasPixCharge } = await import("./atenaspay.server");
-          const c = await createAtenasPixCharge({ externalId: identifier, amount: Number((data.amountCents / 100).toFixed(2)), description: "Depósito" });
+          const { createParadisePixCharge } = await import("./paradisepags.server");
+          const c = await createParadisePixCharge({
+            reference: identifier,
+            amountCents: data.amountCents,
+            description: "Depósito",
+            customer: { name: data.name, email: GATEWAY_PLACEHOLDER.email, phone: GATEWAY_PLACEHOLDER.phone, document: GATEWAY_PLACEHOLDER.document },
+          });
           return { ...c, webhookToken: null };
         })()
       : await createRemoteCharge({
@@ -136,8 +141,10 @@ export const getPixChargeStatus = createServerFn({ method: "POST" })
     if (!row.transaction_id) return { status: "PENDING" };
 
     const { gatewayForIdentifier } = await import("./payment-gateway.server");
-    const remote = gatewayForIdentifier(row.identifier) === "atenaspay"
-      ? await (await import("./atenaspay.server")).fetchAtenasStatus(row.transaction_id)
+    const gateway = gatewayForIdentifier(row.identifier);
+    if (!gateway) return { status: "PENDING" };
+    const remote = gateway === "paradisepags"
+      ? await (await import("./paradisepags.server")).fetchParadiseStatus(row.transaction_id)
       : await fetchTransactionStatus(row.transaction_id);
     if (remote && isPaidStatus(remote.status)) {
       await supabaseAdmin
