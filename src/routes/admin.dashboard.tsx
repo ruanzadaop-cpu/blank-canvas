@@ -27,6 +27,7 @@ import { adminDepositors, adminFinancialData, adminReferrals, adminTransactions 
 import { depositOptions } from "../lib/crypto-content";
 import { deleteAllPendingRecords, listPendingRecords, processPendingRecord, type PendingRecord } from "../lib/admin-pending.functions";
 import { getDepositOptionAvailability, setDepositOptionBlocked } from "../lib/option-settings.functions";
+import { getGatewaySettings, updateGatewaySettings } from "../lib/gateway-settings.functions";
 import {
   applyTrade,
   formatBrl,
@@ -529,6 +530,58 @@ function ProfileScreen({ onLogout }: { onLogout: () => Promise<void> }) {
       <GatewaysControl />
       <button type="button" className="admin-logout" onClick={onLogout}><LogOut /> Sair do painel</button>
     </section>
+  );
+}
+
+type GatewayView = Awaited<ReturnType<typeof getGatewaySettings>>;
+const GATEWAY_LABELS = { atenaspay: "Atenas Pay", sigilopay: "SigiloPay" } as const;
+
+function GatewaysControl() {
+  const load = useServerFn(getGatewaySettings);
+  const update = useServerFn(updateGatewaySettings);
+  const [view, setView] = useState<GatewayView | null>(null);
+  const [busy, setBusy] = useState(false);
+  const token = () => window.localStorage.getItem(ADMIN_TOKEN_KEY) ?? undefined;
+
+  useEffect(() => {
+    load({ data: { token: token() } }).then(setView).catch(() => undefined);
+  }, [load]);
+
+  async function save(change: { active?: "atenaspay" | "sigilopay"; enable?: { gateway: "atenaspay" | "sigilopay"; enabled: boolean } }) {
+    if (busy) return;
+    setBusy(true);
+    try { setView(await update({ data: { token: token(), ...change } })); } finally { setBusy(false); }
+  }
+
+  return (
+    <>
+      <h3 className="option-control-heading">Gateways de Pagamento</h3>
+      {(["atenaspay", "sigilopay"] as const).map((id) => {
+        const enabled = view?.enabled[id] ?? false;
+        const isActive = view?.active === id;
+        return (
+          <div key={id} className="option-control-card">
+            <div className="option-control-info">
+              <h3>{GATEWAY_LABELS[id]}{isActive ? " — em uso no site" : ""}</h3>
+              <p className={enabled ? "is-active" : "is-blocked"}>
+                {!view ? "Carregando..." : `${enabled ? "ATIVADA" : "DESATIVADA"}${view.configured[id] ? "" : " — chave não configurada"}`}
+              </p>
+            </div>
+            {view && !isActive ? (
+              <button type="button" className="option-control-toggle" disabled={busy} onClick={() => save({ active: id })}>USAR</button>
+            ) : null}
+            <button
+              type="button"
+              className={`option-control-toggle${enabled ? " is-blocked" : ""}`}
+              disabled={!view || busy}
+              onClick={() => save({ enable: { gateway: id, enabled: !enabled } })}
+            >
+              {busy ? "Salvando..." : enabled ? "DESATIVAR" : "ATIVAR"}
+            </button>
+          </div>
+        );
+      })}
+    </>
   );
 }
 
