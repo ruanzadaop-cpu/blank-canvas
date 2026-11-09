@@ -5,7 +5,7 @@ const API_BASE = "https://atenaspay.com.br";
 function headers() {
   const key = process.env["ATENASPAY_API_KEY"];
   if (!key) throw new Error("Chave da Atenas Pay não configurada.");
-  return { "x-api-key": key, "Content-Type": "application/json", Accept: "application/json" };
+  return { "x-api-key": key, "Content-Type": "application/json", Accept: "application/json", "User-Agent": "bcrypto-checkout/1.0" };
 }
 
 export function atenasPayConfigured(): boolean {
@@ -23,11 +23,11 @@ export async function createAtenasPixCharge(input: {
     body: JSON.stringify({ amount: input.amount, description: input.description, external_id: input.externalId }),
   });
   const payload = (await response.json().catch(() => null)) as
-    | { transaction?: { id?: string; status?: string; pix_copia_cola?: string } }
+    | { error?: string; transaction?: { id?: string; status?: string; pix_copia_cola?: string } }
     | null;
   const tx = payload?.transaction;
   if (!response.ok || !tx?.id || !tx.pix_copia_cola) {
-    console.error("Atenas Pay create charge failed", response.status);
+    console.error("Atenas Pay create charge failed", response.status, String(payload?.error ?? "sem mensagem").slice(0, 200), "amount=", input.amount);
     throw new Error("Não foi possível gerar a cobrança PIX. Tente novamente mais tarde.");
   }
   return { transactionId: tx.id, status: tx.status ?? "pending", pixCode: tx.pix_copia_cola };
