@@ -63,9 +63,19 @@ export const createPixCharge = createServerFn({ method: "POST" })
         if (error) throw new Error("Não foi possível concluir o registro do pagamento.");
       },
     }, requestId, fingerprint, async () => {
-    const identifier = `crypto-${requestId}`;
+    const { loadGatewaySettings } = await import("./payment-gateway.server");
+    const gateways = await loadGatewaySettings();
+    if (!gateways.enabled[gateways.active]) throw new Error("Pagamentos temporariamente indisponíveis.");
+    const useAtenas = gateways.active === "atenaspay";
+    const identifier = `${useAtenas ? "atenas" : "crypto"}-${requestId}`;
 
-    const charge = await createRemoteCharge({
+    const charge = useAtenas
+      ? await (async () => {
+          const { createAtenasPixCharge } = await import("./atenaspay.server");
+          const c = await createAtenasPixCharge({ externalId: identifier, amount: Number((data.amountCents / 100).toFixed(2)), description: "Depósito" });
+          return { ...c, webhookToken: null };
+        })()
+      : await createRemoteCharge({
       identifier,
       amount: Number((data.amountCents / 100).toFixed(2)),
       client: {
@@ -117,7 +127,7 @@ export const getPixChargeStatus = createServerFn({ method: "POST" })
 
     const { data: row } = await supabaseAdmin
       .from("pix_charges")
-      .select("status, transaction_id")
+      .select("status, transaction_id, identifier")
       .eq("id", data.chargeId)
       .maybeSingle();
 
@@ -125,7 +135,10 @@ export const getPixChargeStatus = createServerFn({ method: "POST" })
     if (isPaidStatus(row.status)) return { status: "PAID" };
     if (!row.transaction_id) return { status: "PENDING" };
 
-    const remote = await fetchTransactionStatus(row.transaction_id);
+    const { gatewayForIdentifier } = await import("./payment-gateway.server");
+    const remote = gatewayForIdentifier(row.identifier) === "atenaspay"
+      ? await (await import("./atenaspay.server")).fetchAtenasStatus(row.transaction_id)
+      : await fetchTransactionStatus(row.transaction_id);
     if (remote && isPaidStatus(remote.status)) {
       await supabaseAdmin
         .from("pix_charges")

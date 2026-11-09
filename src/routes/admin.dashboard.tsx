@@ -526,6 +526,7 @@ function ProfileScreen({ onLogout }: { onLogout: () => Promise<void> }) {
       <div className="profile-admin-card"><div className="profile-admin-avatar">R</div><h2>Ruan</h2><p>Administrador principal</p><span><ShieldCheck /> Acesso verificado</span></div>
       <div className="profile-options"><button type="button"><User /> Dados do perfil <ChevronRight /></button><button type="button"><ShieldCheck /> Segurança <ChevronRight /></button></div>
       <Option90Control />
+      <GatewaysControl />
       <button type="button" className="admin-logout" onClick={onLogout}><LogOut /> Sair do painel</button>
     </section>
   );
