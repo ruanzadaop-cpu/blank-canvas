@@ -23,7 +23,7 @@ async function view(): Promise<AdminGatewayView> {
   return {
     ...settings,
     configured: {
-      atenaspay: Boolean(process.env["ATENASPAY_API_KEY"]),
+      paradisepags: Boolean(process.env["PARADISEPAGS_API_KEY"]),
       sigilopay: Boolean(process.env["SIGILOPAY_PUBLIC_KEY"] && process.env["SIGILOPAY_SECRET_KEY"]),
     },
   };
