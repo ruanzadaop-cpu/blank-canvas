@@ -2,19 +2,19 @@ import type { GatewayId, GatewaySettings } from "./pix-types";
 
 export const GATEWAY_KEYS = {
   active: "gateway_active",
-  paradisepags: "gateway_paradisepags_enabled",
+  amplopay: "gateway_amplopay_enabled",
   sigilopay: "gateway_sigilopay_enabled",
 } as const;
 
-// Defaults: ParadisePags is the chosen gateway but stays OFF until validated;
-// SigiloPay stays saved but disabled.
+// Defaults: AmploPay is the chosen gateway but stays OFF until validated;
+// SigiloPay stays saved but disabled. Removed gateways' keys are ignored.
 export function resolveGatewaySettings(rows: { key: string; value: string }[]): GatewaySettings {
   const map = new Map(rows.map((r) => [r.key, r.value]));
-  const active = map.get(GATEWAY_KEYS.active) === "sigilopay" ? "sigilopay" : "paradisepags";
+  const active = map.get(GATEWAY_KEYS.active) === "sigilopay" ? "sigilopay" : "amplopay";
   return {
     active,
     enabled: {
-      paradisepags: map.get(GATEWAY_KEYS.paradisepags) === "true",
+      amplopay: map.get(GATEWAY_KEYS.amplopay) === "true",
       sigilopay: map.get(GATEWAY_KEYS.sigilopay) === "true",
     },
   };
@@ -32,7 +32,7 @@ export async function loadGatewaySettings(): Promise<GatewaySettings> {
 
 /** null = legacy gateway removed from the site (history only, no remote lookup). */
 export function gatewayForIdentifier(identifier: string): GatewayId | null {
-  if (identifier.startsWith("paradise-")) return "paradisepags";
-  if (identifier.startsWith("atenas-")) return null;
+  if (identifier.startsWith("amplo-")) return "amplopay";
+  if (identifier.startsWith("paradise-") || identifier.startsWith("atenas-")) return null;
   return "sigilopay";
 }

@@ -13,7 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
-import { Route as ApiPublicParadisepagsWebhookRouteImport } from './routes/api/public/paradisepags-webhook'
+import { Route as ApiPublicAmplopayWebhookRouteImport } from './routes/api/public/amplopay-webhook'
 import { Route as ApiPublicSigilopayWebhookRouteImport } from './routes/api/public/sigilopay-webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -36,10 +36,10 @@ const AdminDashboardRoute = AdminDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AdminRoute,
 } as any)
-const ApiPublicParadisepagsWebhookRoute =
-  ApiPublicParadisepagsWebhookRouteImport.update({
-    id: '/api/public/paradisepags-webhook',
-    path: '/api/public/paradisepags-webhook',
+const ApiPublicAmplopayWebhookRoute =
+  ApiPublicAmplopayWebhookRouteImport.update({
+    id: '/api/public/amplopay-webhook',
+    path: '/api/public/amplopay-webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicSigilopayWebhookRoute =
@@ -54,14 +54,14 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/': typeof AdminIndexRoute
-  '/api/public/paradisepags-webhook': typeof ApiPublicParadisepagsWebhookRoute
+  '/api/public/amplopay-webhook': typeof ApiPublicAmplopayWebhookRoute
   '/api/public/sigilopay-webhook': typeof ApiPublicSigilopayWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin': typeof AdminIndexRoute
-  '/api/public/paradisepags-webhook': typeof ApiPublicParadisepagsWebhookRoute
+  '/api/public/amplopay-webhook': typeof ApiPublicAmplopayWebhookRoute
   '/api/public/sigilopay-webhook': typeof ApiPublicSigilopayWebhookRoute
 }
 export interface FileRoutesById {
@@ -70,7 +70,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/': typeof AdminIndexRoute
-  '/api/public/paradisepags-webhook': typeof ApiPublicParadisepagsWebhookRoute
+  '/api/public/amplopay-webhook': typeof ApiPublicAmplopayWebhookRoute
   '/api/public/sigilopay-webhook': typeof ApiPublicSigilopayWebhookRoute
 }
 export interface FileRouteTypes {
@@ -80,14 +80,14 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/dashboard'
     | '/admin/'
-    | '/api/public/paradisepags-webhook'
+    | '/api/public/amplopay-webhook'
     | '/api/public/sigilopay-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin/dashboard'
     | '/admin'
-    | '/api/public/paradisepags-webhook'
+    | '/api/public/amplopay-webhook'
     | '/api/public/sigilopay-webhook'
   id:
     | '__root__'
@@ -95,14 +95,14 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/dashboard'
     | '/admin/'
-    | '/api/public/paradisepags-webhook'
+    | '/api/public/amplopay-webhook'
     | '/api/public/sigilopay-webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
-  ApiPublicParadisepagsWebhookRoute: typeof ApiPublicParadisepagsWebhookRoute
+  ApiPublicAmplopayWebhookRoute: typeof ApiPublicAmplopayWebhookRoute
   ApiPublicSigilopayWebhookRoute: typeof ApiPublicSigilopayWebhookRoute
 }
 
@@ -136,11 +136,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminDashboardRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/api/public/paradisepags-webhook': {
-      id: '/api/public/paradisepags-webhook'
-      path: '/api/public/paradisepags-webhook'
-      fullPath: '/api/public/paradisepags-webhook'
-      preLoaderRoute: typeof ApiPublicParadisepagsWebhookRouteImport
+    '/api/public/amplopay-webhook': {
+      id: '/api/public/amplopay-webhook'
+      path: '/api/public/amplopay-webhook'
+      fullPath: '/api/public/amplopay-webhook'
+      preLoaderRoute: typeof ApiPublicAmplopayWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/sigilopay-webhook': {
@@ -168,7 +168,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
-  ApiPublicParadisepagsWebhookRoute: ApiPublicParadisepagsWebhookRoute,
+  ApiPublicAmplopayWebhookRoute: ApiPublicAmplopayWebhookRoute,
   ApiPublicSigilopayWebhookRoute: ApiPublicSigilopayWebhookRoute,
 }
 export const routeTree = rootRouteImport

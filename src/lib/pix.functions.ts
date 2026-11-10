@@ -66,21 +66,10 @@ export const createPixCharge = createServerFn({ method: "POST" })
     const { loadGatewaySettings } = await import("./payment-gateway.server");
     const gateways = await loadGatewaySettings();
     if (!gateways.enabled[gateways.active]) throw new Error("Pagamentos temporariamente indisponíveis.");
-    const useParadise = gateways.active === "paradisepags";
-    const identifier = `${useParadise ? "paradise" : "crypto"}-${requestId}`;
-
-    const charge = useParadise
-      ? await (async () => {
-          const { createParadisePixCharge } = await import("./paradisepags.server");
-          const c = await createParadisePixCharge({
-            reference: identifier,
-            amountCents: data.amountCents,
-            description: "Depósito",
-            customer: { name: data.name, email: GATEWAY_PLACEHOLDER.email, phone: GATEWAY_PLACEHOLDER.phone, document: GATEWAY_PLACEHOLDER.document },
-          });
-          return { ...c, webhookToken: null };
-        })()
-      : await createRemoteCharge({
+    const useAmplo = gateways.active === "amplopay";
+    const identifier = `${useAmplo ? "amplo" : "crypto"}-${requestId}`;
+    const createCharge = useAmplo ? (await import("./amplopay.server")).createPixCharge : createRemoteCharge;
+    const charge = await createCharge({
       identifier,
       amount: Number((data.amountCents / 100).toFixed(2)),
       client: {
@@ -143,8 +132,8 @@ export const getPixChargeStatus = createServerFn({ method: "POST" })
     const { gatewayForIdentifier } = await import("./payment-gateway.server");
     const gateway = gatewayForIdentifier(row.identifier);
     if (!gateway) return { status: "PENDING" };
-    const remote = gateway === "paradisepags"
-      ? await (await import("./paradisepags.server")).fetchParadiseStatus(row.transaction_id)
+    const remote = gateway === "amplopay"
+      ? await (await import("./amplopay.server")).fetchTransactionStatus(row.transaction_id)
       : await fetchTransactionStatus(row.transaction_id);
     if (remote && isPaidStatus(remote.status)) {
       await supabaseAdmin
