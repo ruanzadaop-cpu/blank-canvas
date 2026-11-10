@@ -534,7 +534,7 @@ function ProfileScreen({ onLogout }: { onLogout: () => Promise<void> }) {
 }
 
 type GatewayView = Awaited<ReturnType<typeof getGatewaySettings>>;
-const GATEWAY_LABELS = { paradisepags: "ParadisePags", sigilopay: "SigiloPay" } as const;
+const GATEWAY_LABELS = { amplopay: "AmploPay", sigilopay: "SigiloPay" } as const;
 
 function GatewaysControl() {
   const load = useServerFn(getGatewaySettings);
@@ -547,7 +547,7 @@ function GatewaysControl() {
     load({ data: { token: token() } }).then(setView).catch(() => undefined);
   }, [load]);
 
-  async function save(change: { active?: "paradisepags" | "sigilopay"; enable?: { gateway: "paradisepags" | "sigilopay"; enabled: boolean } }) {
+  async function save(change: { active?: "amplopay" | "sigilopay"; enable?: { gateway: "amplopay" | "sigilopay"; enabled: boolean } }) {
     if (busy) return;
     setBusy(true);
     try { setView(await update({ data: { token: token(), ...change } })); } finally { setBusy(false); }
@@ -556,7 +556,7 @@ function GatewaysControl() {
   return (
     <>
       <h3 className="option-control-heading">Gateways de Pagamento</h3>
-      {(["paradisepags", "sigilopay"] as const).map((id) => {
+      {(["amplopay", "sigilopay"] as const).map((id) => {
         const enabled = view?.enabled[id] ?? false;
         const isActive = view?.active === id;
         return (
