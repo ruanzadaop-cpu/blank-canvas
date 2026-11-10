@@ -55,11 +55,12 @@ export async function createPixCharge(input: {
         webhookToken?: string;
         pix?: { code?: string };
         message?: string;
+        errorCode?: string;
       }
     | null;
 
   if (!response.ok || !payload?.transactionId || !payload?.pix?.code) {
-    console.error("AmploPay create charge failed", response.status);
+    console.error(`AmploPay create charge failed status=${response.status} code=${payload?.errorCode ?? "-"} amount=${input.amount} message=${String(payload?.message ?? "sem mensagem").trim().slice(0, 200)}`);
     throw new Error("Não foi possível gerar a cobrança PIX. Tente novamente mais tarde.");
   }
 
