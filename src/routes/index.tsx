@@ -293,6 +293,11 @@ function OpeningVideo({ onDone }: { onDone: () => void }) {
         onEnded={finish}
         onError={finish}
       />
+      {!needsTap && !fading ? (
+        <button type="button" className="lx-video-skip" onClick={() => { ref.current?.pause(); finish(); }}>
+          Pular vídeo <span aria-hidden="true">»</span>
+        </button>
+      ) : null}
       {needsTap ? (
         <button type="button" className="lx-video-tap" onClick={startWithSound} aria-label="Toque para iniciar com som">
           <span>TOQUE PARA INICIAR</span>
