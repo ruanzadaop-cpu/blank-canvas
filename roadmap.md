@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Refinar acabamento do cadastro sem mudar estrutura, cores ou controles
+- [x] Adicionar gráfico ilustrativo animado e mensagem abaixo do formulário
+- [x] Validar cadastro e avanço no celular e computador (320px, 440px e 1280px; sem cobranças)
+
 - [x] Restaurar cobranças Pix reais e confirmação automática conforme nova autorização
 - [x] Padronizar callback persistente e impedir requisições simultâneas duplicadas no servidor
 - [x] Validar com respostas do provedor simuladas sem criar cobranças reais nos testes (10 testes e fluxo no celular/computador)

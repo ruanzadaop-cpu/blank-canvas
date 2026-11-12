@@ -11,6 +11,8 @@
 
 ## Regras do projeto
 
+- The signup chart is a decorative, browser-safe SVG in its own component, with no market quotes or financial results; scoped signup styles keep other screens unchanged.
+
 - Payment authorization lives in `payment-safety.server.ts`; production uses real provider calls and tests mock transport rather than replace checkout with simulations.
 - Checkout reservations use the service-role-only `pix_checkout_requests` table and `pix-idempotency.server.ts`; atomic unique inserts prevent concurrent duplicate charges across server instances, and uncertain attempts are never automatically reissued.
 - Shared PIX enums and types live in `pix-types.ts`, keeping runtime constants out of server-function client stubs.

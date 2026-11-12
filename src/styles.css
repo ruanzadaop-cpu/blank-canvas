@@ -637,3 +637,40 @@ button, input { font: inherit; }
 
 .lx-video-skip { position: absolute; z-index: 3; right: max(18px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); padding: 10px 18px; border-radius: 999px; border: 1px solid color-mix(in oklab, var(--gold) 55%, transparent); background: color-mix(in oklab, oklch(0.05 0.005 80) 55%, transparent); backdrop-filter: blur(8px); color: var(--gold); font-size: 13px; font-weight: 600; letter-spacing: .08em; cursor: pointer; animation: lx-splash-in .6s ease .8s both; transition: background .25s, transform .25s; }
 .lx-video-skip:hover { background: color-mix(in oklab, var(--gold) 18%, transparent); transform: translateX(2px); }
+
+/* Signup finishing only: existing layout and controls remain unchanged. */
+.lx-signup {
+  --signup-paper: oklch(0.94 0.012 85);
+  --signup-panel: oklch(0.105 0.009 80);
+  --signup-shadow: oklch(0 0 0 / .5);
+  --signup-edge: color-mix(in oklab, var(--gold) 28%, transparent);
+  --signup-grid: color-mix(in oklab, var(--gold) 9%, transparent);
+  --signup-chart-haze: color-mix(in oklab, var(--gold) 18%, transparent);
+  --signup-panel-light: linear-gradient(155deg, color-mix(in oklab, var(--gold) 7%, var(--signup-panel)), var(--ink) 80%);
+  --signup-card-shadow: 0 24px 60px var(--signup-shadow), 0 0 40px color-mix(in oklab, var(--gold) 5%, transparent), inset 0 1px 0 color-mix(in oklab, var(--gold-bright) 18%, transparent);
+  --signup-heading-shadow: 0 2px 2px var(--signup-shadow), 0 0 28px color-mix(in oklab, var(--gold) 22%, transparent);
+}
+.lx-signup .lx-welcome { text-shadow: var(--signup-heading-shadow); }
+.lx-signup .lx-card { position: relative; border-color: var(--signup-edge); background: var(--signup-panel-light); box-shadow: var(--signup-card-shadow); }
+.lx-signup .lx-card::before { content: ""; position: absolute; top: -1px; left: 18%; right: 18%; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-bright), transparent); opacity: .6; pointer-events: none; }
+.signup-market { width: 100%; margin-top: 34px; animation: lx-enter 1s .2s both; }
+.signup-market-heading { display: flex; align-items: center; gap: 9px; color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: .18em; }
+.signup-market-emblem { width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid var(--signup-edge); border-radius: 50%; font-size: 15px; letter-spacing: 0; }
+.signup-market-trend { width: 20px; height: 20px; margin-left: auto; fill: none; stroke: var(--gold); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
+.signup-market-chart { display: block; width: 100%; height: auto; aspect-ratio: 356 / 188; margin-top: 12px; overflow: visible; }
+.signup-chart-grid { stroke: var(--signup-grid); stroke-width: .7; fill: none; }
+.signup-chart-candles { fill: none; stroke: var(--gold-deep); stroke-width: 1; opacity: .5; }
+.signup-chart-candle-bodies { stroke-width: 7; }
+.signup-chart-fill-top { stop-color: var(--gold); stop-opacity: .18; }
+.signup-chart-fill-bottom { stop-color: var(--gold); stop-opacity: 0; }
+.signup-chart-area { animation: lx-enter 1.8s .3s both; }
+.signup-chart-glow { fill: none; stroke: var(--signup-chart-haze); stroke-width: 8; filter: blur(4px); }
+.signup-chart-line { fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; animation: signup-chart-draw 2.6s .4s ease both; }
+.signup-chart-point { fill: var(--gold-bright); }
+.signup-chart-point-halo { fill: var(--signup-chart-haze); transform-box: fill-box; transform-origin: center; animation: signup-chart-pulse 3.5s ease-in-out infinite; }
+.signup-market-message { max-width: 310px; margin: 16px auto 0; color: var(--signup-paper); text-align: center; font-family: Arial, sans-serif; font-size: 16px; font-weight: 400; line-height: 1.65; letter-spacing: 0; text-wrap: balance; }
+.signup-market-message strong { color: var(--gold); font-weight: 700; }
+@keyframes signup-chart-draw { from { stroke-dashoffset: 1; } }
+@keyframes signup-chart-pulse { 50% { transform: scale(1.4); opacity: .35; } }
+@media (max-width: 360px) { .signup-market-message { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .signup-market, .signup-market-chart * { animation: none !important; } }

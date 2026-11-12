@@ -6,6 +6,7 @@ import openingVideo from "../assets/bcrypto_opening_audio.mp4.asset.json";
 import openingPoster from "../assets/bcrypto_opening_poster.jpg.asset.json";
 import { PixCheckout } from "../components/PixCheckout";
 import { getDepositOptionAvailability } from "../lib/option-settings.functions";
+import { SignupChart } from "../components/SignupChart";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -128,6 +129,7 @@ function Index() {
               <span><ShieldCheck />Seguro</span><span><LockKeyhole />Criptografado</span><span><Check />Verificado</span>
             </div>
           </form>
+          <SignupChart />
         </section>
       ) : stage === "bonus" ? (
         <section className="lx-screen lx-bonus" aria-labelledby="bonus-title">
