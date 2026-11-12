@@ -608,3 +608,26 @@ button, input { font: inherit; }
   opacity: 0.6;
   cursor: wait;
 }
+
+/* Abertura em vídeo */
+.lx-video { position: fixed; inset: 0; z-index: 20; background: oklch(0.05 0.005 80); overflow: hidden; }
+.lx-video video { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 1s ease, filter 1s ease, transform 1.2s ease; }
+.lx-video-flare { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--gold) 55%, transparent), transparent 60%); mix-blend-mode: screen; transition: opacity .9s ease; }
+.lx-video-dust { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+.lx-video-dust i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+.lx-video-out video { opacity: 0; filter: brightness(1.8) blur(8px); transform: scale(1.08); }
+.lx-video-out .lx-video-flare { opacity: 1; }
+.lx-video-out .lx-video-dust { opacity: 1; }
+.lx-video-out .lx-video-dust i { animation: lx-dust-in 1s ease-in both; }
+@keyframes lx-dust-in { to { left: 50%; top: 50%; opacity: 0; transform: scale(.3); } }
+/* Abertura da marca */
+.lx-splash { animation: lx-splash-in .9s ease both; perspective: 900px; }
+@keyframes lx-splash-in { from { opacity: 0; filter: brightness(2); } to { opacity: 1; filter: none; } }
+.lx-stage3d { position: relative; display: flex; flex-direction: column; align-items: center; gap: 34px; transform-style: preserve-3d; animation: lx-camera 4s cubic-bezier(.3,.7,.2,1) both; }
+@keyframes lx-camera { from { transform: translateZ(-260px) rotateX(18deg) rotateY(-22deg); } 70% { transform: translateZ(0) rotateX(0) rotateY(4deg); } to { transform: translateZ(40px) rotateY(0); } }
+.lx-beams { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.lx-beams i { position: absolute; width: 2px; height: 50vmax; transform-origin: 50% 0; top: 50%; left: 50%; background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--gold) 80%, transparent)); }
+.lx-beams i::after { content: ""; }
+.lx-beams i { animation: lx-beam 1.4s cubic-bezier(.5,0,.2,1) both; }
+@keyframes lx-beam { from { opacity: 0; clip-path: inset(100% 0 0 0); } 50% { opacity: 1; } to { opacity: 0; clip-path: inset(0 0 100% 0); } }
+@media (prefers-reduced-motion: reduce) { .lx-stage3d, .lx-beams i, .lx-video-dust i { animation: none !important; } }

@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Check, LockKeyhole, ShieldCheck } from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { depositOptions, securityItems, testimonials } from "../lib/crypto-content";
+import openingVideo from "../assets/bcrypto_opening.mp4.asset.json";
+import openingPoster from "../assets/bcrypto_opening_poster.jpg.asset.json";
 import { PixCheckout } from "../components/PixCheckout";
 import { getDepositOptionAvailability } from "../lib/option-settings.functions";
 
@@ -26,8 +28,9 @@ const particles = [
 
 
 function Index() {
-  const [stage, setStage] = useState<"intro" | "outro" | "signup" | "leaving" | "warp" | "bonus" | "main">("intro");
+  const [stage, setStage] = useState<"video" | "intro" | "outro" | "signup" | "leaving" | "warp" | "bonus" | "main">("video");
   const [introStep, setIntroStep] = useState(0);
+  const introStarted = stage !== "video";
   const [name, setName] = useState("");
   const [registeredName, setRegisteredName] = useState("");
   const [selected, setSelected] = useState(4);
@@ -48,13 +51,14 @@ function Index() {
   }, []);
 
   useEffect(() => {
+    if (!introStarted) return;
     const t = [
-      setTimeout(() => setIntroStep(1), 1300),
-      setTimeout(() => setStage("outro"), 3000),
-      setTimeout(() => setStage("signup"), 3700),
+      setTimeout(() => setIntroStep(1), 1500),
+      setTimeout(() => setStage("outro"), 4000),
+      setTimeout(() => setStage("signup"), 4800),
     ];
     return () => t.forEach(clearTimeout);
-  }, []);
+  }, [introStarted]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -82,14 +86,23 @@ function Index() {
         ))}
       </div>
 
-      {stage === "intro" || stage === "outro" ? (
+      {stage === "video" ? (
+        <OpeningVideo onDone={() => setStage((s) => (s === "video" ? "intro" : s))} />
+      ) : stage === "intro" || stage === "outro" ? (
         <section className={`lx-splash${stage === "outro" ? " lx-out" : ""}`} aria-live="polite" aria-label="Carregando">
           <div className="lx-glow" aria-hidden="true" />
+          <div className="lx-beams" aria-hidden="true">
+            {Array.from({ length: 12 }, (_, i) => (
+              <i key={i} style={{ transform: `rotate(${i * 30}deg)`, animationDelay: `${(i % 4) * 90}ms` }} />
+            ))}
+          </div>
+          <div className="lx-stage3d">
           <div className={`lx-splash-logo${introStep ? " lx-step2" : ""}`}>
             <span className="lx-ring" aria-hidden="true" />
             <BrandLogo />
           </div>
           <strong className={`lx-wordmark${introStep ? " lx-show" : ""}`}>CRYPTO</strong>
+          </div>
         </section>
       ) : stage === "warp" ? (
         <section className="lx-warp" aria-live="polite">
@@ -198,6 +211,54 @@ function Index() {
         </div>
       )}
     </main>
+  );
+}
+
+function OpeningVideo({ onDone }: { onDone: () => void }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [fading, setFading] = useState(false);
+  const done = useRef(false);
+  const finish = useCallback(() => {
+    if (done.current) return;
+    done.current = true;
+    setFading(true);
+    setTimeout(onDone, 900);
+  }, [onDone]);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = true;
+    v.play().catch(() => finish());
+    const stall = setTimeout(() => { if (v.currentTime < 0.1) finish(); }, 6000);
+    const cap = setTimeout(finish, 50000);
+    return () => { clearTimeout(stall); clearTimeout(cap); };
+  }, [finish]);
+
+  return (
+    <section className={`lx-video${fading ? " lx-video-out" : ""}`} aria-label="Abertura">
+      <video
+        ref={ref}
+        src={openingVideo.url}
+        poster={openingPoster.url}
+        autoPlay
+        muted
+        playsInline
+        preload="auto"
+        onTimeUpdate={(e) => {
+          const v = e.currentTarget;
+          if (v.duration && v.duration - v.currentTime < 1.3) finish();
+        }}
+        onEnded={finish}
+        onError={finish}
+      />
+      <div className="lx-video-flare" aria-hidden="true" />
+      <div className="lx-video-dust" aria-hidden="true">
+        {Array.from({ length: 18 }, (_, i) => (
+          <i key={i} style={{ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 100}%`, animationDelay: `${(i % 6) * 80}ms` }} />
+        ))}
+      </div>
+    </section>
   );
 }
 
