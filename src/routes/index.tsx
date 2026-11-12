@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Check, LockKeyhole, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { depositOptions, securityItems, testimonials } from "../lib/crypto-content";
 import openingVideo from "../assets/bcrypto_opening_audio.mp4.asset.json";
@@ -7,6 +7,8 @@ import openingPoster from "../assets/bcrypto_opening_poster.jpg.asset.json";
 import { PixCheckout } from "../components/PixCheckout";
 import { getDepositOptionAvailability } from "../lib/option-settings.functions";
 import { SignupChart } from "../components/SignupChart";
+import { Button } from "../components/ui/button";
+import signupAtmosphere from "../assets/signup-gold-atmosphere.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -117,16 +119,21 @@ function Index() {
         </section>
       ) : stage === "signup" || stage === "leaving" ? (
         <section className={`lx-screen lx-signup${stage === "leaving" ? " lx-leaving" : ""}`} aria-labelledby="signup-title">
-          <h1 id="signup-title" className="lx-welcome">BEM VINDO</h1>
+          <img className="signup-atmosphere" src={signupAtmosphere} width={768} height={1376} alt="" aria-hidden="true" />
+          <div className="signup-brand" aria-label="Bcrypto">
+            <div className="signup-brand-symbol" aria-hidden="true"><BrandLogo /><i /></div>
+            <strong>BCRYPTO</strong>
+          </div>
+          <h1 id="signup-title" className="lx-welcome"><span>BEM</span> <em>VINDO</em></h1>
           <form className="lx-card" onSubmit={handleSubmit}>
             <p className="lx-eyebrow">CADASTRE-SE</p>
             <label className="sr-only" htmlFor="full-name">Seu nome</label>
-            <input id="full-name" className="lx-input" value={name} onChange={(event) => setName(event.target.value)} placeholder="Seu nome" autoComplete="name" />
-            <button className={`lx-button${name.trim() ? " lx-ready" : ""}`} type="submit">
+            <div className="signup-name-field"><UserRound aria-hidden="true" /><input id="full-name" className="lx-input" value={name} onChange={(event) => setName(event.target.value)} placeholder="Seu nome" autoComplete="name" /></div>
+            <Button variant="ghost" className={`lx-button${name.trim() ? " lx-ready" : ""}`} type="submit">
               <span>CONTINUAR</span><ArrowRight aria-hidden="true" />
-            </button>
+            </Button>
             <div className="lx-trust">
-              <span><ShieldCheck />Seguro</span><span><LockKeyhole />Criptografado</span><span><Check />Verificado</span>
+              <span><ShieldCheck />Seguro</span><span><LockKeyhole />Criptografado</span>
             </div>
           </form>
           <SignupChart />

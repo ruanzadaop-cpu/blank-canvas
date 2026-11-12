@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Aproximar cadastro da nova referência: símbolo, título metálico, bordas, campo e botão
+- [x] Refinar gráfico ilustrativo, mensagem e fundo decorativo preto/dourado
+- [x] Conferir novo visual e avanço do cadastro em celular e computador (320px, 440px, 1280px)
+
 - [x] Refinar acabamento do cadastro sem mudar estrutura, cores ou controles
 - [x] Adicionar gráfico ilustrativo animado e mensagem abaixo do formulário
 - [x] Validar cadastro e avanço no celular e computador (320px, 440px e 1280px; sem cobranças)
