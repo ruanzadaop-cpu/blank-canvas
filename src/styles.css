@@ -631,3 +631,6 @@ button, input { font: inherit; }
 .lx-beams i { animation: lx-beam 1.4s cubic-bezier(.5,0,.2,1) both; }
 @keyframes lx-beam { from { opacity: 0; clip-path: inset(100% 0 0 0); } 50% { opacity: 1; } to { opacity: 0; clip-path: inset(0 0 100% 0); } }
 @media (prefers-reduced-motion: reduce) { .lx-stage3d, .lx-beams i, .lx-video-dust i { animation: none !important; } }
+
+.lx-video-tap { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: color-mix(in oklab, oklch(0.05 0.005 80) 55%, transparent); border: 0; cursor: pointer; }
+.lx-video-tap span { padding: 14px 26px; border-radius: 999px; border: 1px solid color-mix(in oklab, var(--gold) 70%, transparent); color: var(--gold); font-weight: 700; letter-spacing: .24em; font-size: 13px; animation: lx-breathe 2.4s ease-in-out infinite; }

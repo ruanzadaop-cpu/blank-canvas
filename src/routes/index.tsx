@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Check, LockKeyhole, ShieldCheck } from "lucide-react";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { depositOptions, securityItems, testimonials } from "../lib/crypto-content";
-import openingVideo from "../assets/bcrypto_opening.mp4.asset.json";
+import openingVideo from "../assets/bcrypto_opening_audio.mp4.asset.json";
 import openingPoster from "../assets/bcrypto_opening_poster.jpg.asset.json";
 import { PixCheckout } from "../components/PixCheckout";
 import { getDepositOptionAvailability } from "../lib/option-settings.functions";
@@ -214,26 +214,69 @@ function Index() {
   );
 }
 
+function playBrandChime() {
+  try {
+    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new Ctx();
+    const now = ctx.currentTime;
+    [220, 330, 440, 660].forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = i === 0 ? "sine" : "triangle";
+      o.frequency.setValueAtTime(f, now + 0.6 + i * 0.12);
+      g.gain.setValueAtTime(0, now);
+      g.gain.linearRampToValueAtTime(0.06, now + 0.8 + i * 0.12);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 3.6);
+      o.connect(g).connect(ctx.destination);
+      o.start(now);
+      o.stop(now + 3.8);
+    });
+    setTimeout(() => ctx.close(), 4200);
+  } catch { /* sem áudio disponível */ }
+}
+
 function OpeningVideo({ onDone }: { onDone: () => void }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [fading, setFading] = useState(false);
+  const [needsTap, setNeedsTap] = useState(false);
   const done = useRef(false);
+  const fadeTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+
   const finish = useCallback(() => {
     if (done.current) return;
     done.current = true;
     setFading(true);
-    setTimeout(onDone, 900);
+    const v = ref.current;
+    if (v && !v.muted) {
+      const start = v.volume;
+      let step = 0;
+      fadeTimer.current = setInterval(() => {
+        step += 1;
+        v.volume = Math.max(0, start * (1 - step / 12));
+        if (step >= 12 && fadeTimer.current) clearInterval(fadeTimer.current);
+      }, 100);
+      playBrandChime();
+    }
+    setTimeout(onDone, 1200);
   }, [onDone]);
 
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    v.muted = true;
-    v.play().catch(() => finish());
-    const stall = setTimeout(() => { if (v.currentTime < 0.1) finish(); }, 6000);
-    const cap = setTimeout(finish, 50000);
-    return () => { clearTimeout(stall); clearTimeout(cap); };
+    v.muted = false;
+    v.volume = 1;
+    v.play().catch(() => setNeedsTap(true));
+    const cap = setTimeout(finish, 60000);
+    return () => { clearTimeout(cap); if (fadeTimer.current) clearInterval(fadeTimer.current); };
   }, [finish]);
+
+  function startWithSound() {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = false;
+    v.currentTime = 0;
+    v.play().then(() => setNeedsTap(false)).catch(() => finish());
+  }
 
   return (
     <section className={`lx-video${fading ? " lx-video-out" : ""}`} aria-label="Abertura">
@@ -241,8 +284,6 @@ function OpeningVideo({ onDone }: { onDone: () => void }) {
         ref={ref}
         src={openingVideo.url}
         poster={openingPoster.url}
-        autoPlay
-        muted
         playsInline
         preload="auto"
         onTimeUpdate={(e) => {
@@ -252,6 +293,11 @@ function OpeningVideo({ onDone }: { onDone: () => void }) {
         onEnded={finish}
         onError={finish}
       />
+      {needsTap ? (
+        <button type="button" className="lx-video-tap" onClick={startWithSound} aria-label="Toque para iniciar com som">
+          <span>TOQUE PARA INICIAR</span>
+        </button>
+      ) : null}
       <div className="lx-video-flare" aria-hidden="true" />
       <div className="lx-video-dust" aria-hidden="true">
         {Array.from({ length: 18 }, (_, i) => (
