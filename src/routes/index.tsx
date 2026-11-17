@@ -8,6 +8,7 @@ import { PixCheckout } from "../components/PixCheckout";
 import { getDepositOptionAvailability } from "../lib/option-settings.functions";
 import { SignupChart } from "../components/SignupChart";
 import { Button } from "../components/ui/button";
+import { playUiSound } from "../lib/ui-sounds";
 import signupAtmosphere from "../assets/signup-gold-atmosphere.jpg";
 
 export const Route = createFileRoute("/")({
@@ -54,6 +55,17 @@ function Index() {
   }, []);
 
   useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      const el = (e.target as HTMLElement | null)?.closest("button, a");
+      if (!el || el.classList.contains("lx-video-tap")) return;
+      if ((el as HTMLButtonElement).disabled || el.getAttribute("aria-disabled") === "true") { playUiSound("error"); return; }
+      playUiSound("click");
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, []);
+
+  useEffect(() => {
     if (!introStarted) return;
     const t = [
       setTimeout(() => setIntroStep(1), 1500),
@@ -66,8 +78,9 @@ function Index() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const cleanName = name.trim();
-    if (!cleanName) return;
+    if (!cleanName) { playUiSound("error"); document.querySelector(".signup-name-field")?.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }], { duration: 280 }); return; }
     if (stage !== "signup") return;
+    playUiSound("confirm");
     setRegisteredName(cleanName);
     setStage("leaving");
     setTimeout(() => { setStage("warp"); window.scrollTo({ top: 0 }); }, 380);
@@ -75,6 +88,7 @@ function Index() {
   }
 
   function showValues() {
+    playUiSound("confirm");
     setStage("main");
     window.scrollTo({ top: 0 });
   }
@@ -149,7 +163,7 @@ function Index() {
           <button type="button" className="lx-button lx-ready" onClick={showValues}>VER VALORES</button>
         </section>
       ) : (
-        <div className="content-shell lx-main">
+        <div className="content-shell lx-main lx-premium">
           <header className="profile-pill">
             <span className="avatar">{initial}</span>
             <span><small>OLÁ,</small><strong>{registeredName}</strong></span>
