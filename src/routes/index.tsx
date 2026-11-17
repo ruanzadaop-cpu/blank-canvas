@@ -6,10 +6,8 @@ import openingVideo from "../assets/bcrypto_opening_audio.mp4.asset.json";
 import openingPoster from "../assets/bcrypto_opening_poster.jpg.asset.json";
 import { PixCheckout } from "../components/PixCheckout";
 import { getDepositOptionAvailability } from "../lib/option-settings.functions";
-import { SignupChart } from "../components/SignupChart";
-import { Button } from "../components/ui/button";
 import { playUiSound } from "../lib/ui-sounds";
-import signupAtmosphere from "../assets/signup-gold-atmosphere.jpg";
+import coinImage from "../assets/bcrypto-coin.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -78,7 +76,7 @@ function Index() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const cleanName = name.trim();
-    if (!cleanName) { playUiSound("error"); document.querySelector(".signup-name-field")?.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }], { duration: 280 }); return; }
+    if (!cleanName) { playUiSound("error"); document.querySelector(".bco-field")?.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }], { duration: 280 }); return; }
     if (stage !== "signup") return;
     playUiSound("confirm");
     setRegisteredName(cleanName);
@@ -132,25 +130,28 @@ function Index() {
           <p className="lx-warp-hello">Olá, <strong>{registeredName}</strong></p>
         </section>
       ) : stage === "signup" || stage === "leaving" ? (
-        <section className={`lx-screen lx-signup${stage === "leaving" ? " lx-leaving" : ""}`} aria-labelledby="signup-title">
-          <img className="signup-atmosphere" src={signupAtmosphere} width={768} height={1376} alt="" aria-hidden="true" />
-          <div className="signup-brand" aria-label="Bcrypto">
-            <div className="signup-brand-symbol" aria-hidden="true"><BrandLogo /><i /></div>
-            <strong>BCRYPTO</strong>
+        <section className={`bco-signup${stage === "leaving" ? " bco-leaving" : ""}`} aria-labelledby="signup-title">
+          <div className="bco-topbar">
+            <div className="bco-mini-brand" aria-label="Bcrypto"><BrandLogo /><strong>BCRYPTO</strong></div>
+            <span className="bco-flag" role="img" aria-label="Brasil">
+              <svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="3" fill="#009b3a" /><path d="M14 2.5 25.5 10 14 17.5 2.5 10z" fill="#fedf00" /><circle cx="14" cy="10" r="4.4" fill="#002776" /><path d="M9.8 9.2c2.8-.6 5.8-.2 8.3 1.1" stroke="#fff" strokeWidth=".8" fill="none" /></svg>
+            </span>
           </div>
-          <h1 id="signup-title" className="lx-welcome"><span>BEM</span> <em>VINDO</em></h1>
-          <form className="lx-card" onSubmit={handleSubmit}>
-            <p className="lx-eyebrow">CADASTRE-SE</p>
+          <div className="bco-coin-wrap" aria-hidden="true">
+            <div className="bco-coin-halo" />
+            <img className="bco-coin" src={coinImage} width={816} height={816} alt="" />
+            {particles.map(([left, top, size, delay], i) => <i key={i} className="bco-spark" style={{ left: `${left}%`, top: `${top}%`, width: size / 2 + 2, height: size / 2 + 2, animationDelay: `${delay * 0.4}s` }} />)}
+          </div>
+          <h1 id="signup-title" className="bco-title">BCRYPTO</h1>
+          <p className="bco-sub">Bem-vindo. Cadastre seu nome para acessar a plataforma e escolher seu depósito.</p>
+          <form className="bco-card" onSubmit={handleSubmit}>
+            <p className="bco-card-label">CADASTRE-SE</p>
             <label className="sr-only" htmlFor="full-name">Seu nome</label>
-            <div className="signup-name-field"><UserRound aria-hidden="true" /><input id="full-name" className="lx-input" value={name} onChange={(event) => setName(event.target.value)} placeholder="Seu nome" autoComplete="name" /></div>
-            <Button variant="ghost" className={`lx-button${name.trim() ? " lx-ready" : ""}`} type="submit">
-              <span>CONTINUAR</span><ArrowRight aria-hidden="true" />
-            </Button>
-            <div className="lx-trust">
-              <span><ShieldCheck />Seguro</span><span><LockKeyhole />Criptografado</span>
-            </div>
+            <div className="bco-field"><UserRound aria-hidden="true" /><input id="full-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Seu nome" autoComplete="name" /></div>
+            <button className={`bco-button${name.trim() ? " is-ready" : ""}`} type="submit"><span>CONTINUAR</span><ArrowRight aria-hidden="true" /></button>
+            <div className="bco-trust"><span><ShieldCheck />Seguro</span><span><LockKeyhole />Criptografado</span></div>
           </form>
-          <SignupChart />
+          <div className="bco-floor" aria-hidden="true" />
         </section>
       ) : stage === "bonus" ? (
         <section className="lx-screen lx-bonus" aria-labelledby="bonus-title">
