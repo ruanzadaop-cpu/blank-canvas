@@ -354,7 +354,6 @@ function PendingSection({ review }: { review: "PENDENTE" | "PAGO" }) {
   }
 
   const isPending = review === "PENDENTE";
-  if (!isPending && items !== null && items.length === 0 && !failed) return null;
 
   return (
     <div className="depositors">
@@ -366,7 +365,7 @@ function PendingSection({ review }: { review: "PENDENTE" | "PAGO" }) {
       <div className="depositors-list">
         {items === null && <p className="depositors-note">Carregando...</p>}
         {failed && <p className="depositors-note">Sessão expirada. <button type="button" className="gold" onClick={() => { window.localStorage.removeItem(ADMIN_LOCAL_KEY); window.localStorage.removeItem(ADMIN_TOKEN_KEY); window.location.href = "/admin"; }}>Entrar novamente</button></p>}
-        {isPending && items && items.length === 0 && !failed && <p className="depositors-note">Nenhum pagamento pendente no momento.</p>}
+        {items && items.length === 0 && !failed && <p className="depositors-note">{isPending ? "Nenhum pagamento pendente no momento." : "Nenhum pagamento confirmado ainda."}</p>}
         {items?.map((p) => (
           <article key={p.id} className="depositor-card">
             <button type="button" className="depositor-summary" onClick={() => setSelected(p)} aria-haspopup="dialog">
@@ -374,6 +373,8 @@ function PendingSection({ review }: { review: "PENDENTE" | "PAGO" }) {
               <span className="depositor-row">Chave Pix: <b>{p.pixKey}</b></span>
               <span className="depositor-row">Tipo: <b>{KEY_TYPE_LABEL[p.pixKeyType] ?? p.pixKeyType}</b></span>
               <span className="depositor-row">Bônus: <b className="gold">{bonusFor(p.amountCents)}</b></span>
+              {!isPending && <span className="depositor-row">Valor pago: <b className="gold">{(p.amountCents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</b></span>}
+              {!isPending && <span className="depositor-row">Confirmado em: <b>{p.paidAt ? fmtDate(p.paidAt) : "—"}</b></span>}
               <span className="depositor-row">Status: <b className={isPending ? "gold" : "green"}>{isPending ? "PENDENTE" : "PAGO"}</b></span>
               <ChevronRight className="depositor-chevron" />
             </button>
@@ -384,7 +385,7 @@ function PendingSection({ review }: { review: "PENDENTE" | "PAGO" }) {
         <div className="guest-detail-overlay" onClick={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
           <section className="guest-detail-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <button type="button" className="guest-detail-close" onClick={() => setSelected(null)} aria-label="Fechar detalhes"><X /></button>
-            <span className="guest-detail-kicker">DETALHES DO PENDENTE</span>
+            <span className="guest-detail-kicker">{isPending ? "DETALHES DO PENDENTE" : "DETALHES DO PAGAMENTO"}</span>
             <h2>{selected.name}</h2>
             <dl className="guest-detail-data">
               <div><dt>Nome completo</dt><dd>{selected.name}</dd></div>
@@ -392,7 +393,12 @@ function PendingSection({ review }: { review: "PENDENTE" | "PAGO" }) {
               <div><dt>Tipo da chave</dt><dd>{KEY_TYPE_LABEL[selected.pixKeyType] ?? selected.pixKeyType}</dd></div>
               <div><dt>Bônus</dt><dd className="gold">{bonusFor(selected.amountCents)}</dd></div>
               <div><dt>Data/hora</dt><dd>{fmtDate(selected.createdAt)}</dd></div>
-              <div><dt>Pagamento PIX</dt><dd>{selected.paymentStatus === "PENDING" ? "Aguardando pagamento" : selected.paymentStatus}</dd></div>
+              <div><dt>Pagamento PIX</dt><dd>{selected.paymentStatus === "PENDING" ? "Aguardando pagamento" : selected.paymentStatus === "PAID" ? "Confirmado pelo gateway" : selected.paymentStatus}</dd></div>
+              <div><dt>CPF</dt><dd>{selected.cpf ?? "Não informado"}</dd></div>
+              <div><dt>Valor</dt><dd>{(selected.amountCents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</dd></div>
+              <div><dt>Confirmação</dt><dd>{selected.paidAt ? fmtDate(selected.paidAt) : "—"}</dd></div>
+              <div><dt>ID da transação</dt><dd>{selected.transactionId ?? "—"}</dd></div>
+              <div><dt>Gateway</dt><dd>{selected.gateway}</dd></div>
               <div><dt>Status</dt><dd>{isPending ? "PENDENTE" : "PAGO"}</dd></div>
             </dl>
             {isPending && <button type="button" className="guest-confirm-button" onClick={markProcessed} disabled={busy}>

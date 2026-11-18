@@ -1,0 +1,30 @@
+import { gatewayForIdentifier } from "./payment-gateway.server";
+
+/** Confirms pending charges with the gateway (oldest-checked first). Never marks paid without a remote PAID status. */
+export async function reconcilePendingCharges(limit = 25): Promise<number> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const amplo = await import("./amplopay.server");
+  const sigilo = await import("./sigilopay.server");
+  const since = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
+  const { data } = await supabaseAdmin
+    .from("pix_charges")
+    .select("id, identifier, transaction_id, status")
+    .eq("status", "PENDING")
+    .not("transaction_id", "is", null)
+    .gte("created_at", since)
+    .order("updated_at", { ascending: true })
+    .limit(limit);
+  let confirmed = 0;
+  await Promise.all((data ?? []).map(async (row) => {
+    const gateway = gatewayForIdentifier(row.identifier);
+    if (!gateway || !row.transaction_id) return;
+    const remote = await (gateway === "amplopay" ? amplo : sigilo).fetchTransactionStatus(row.transaction_id).catch(() => null);
+    const paid = remote ? sigilo.isPaidStatus(remote.status) : false;
+    // Only a PENDING row can become PAID, so a payment is never confirmed twice.
+    await supabaseAdmin.from("pix_charges")
+      .update(paid ? { status: "PAID", paid_at: remote?.payedAt ?? new Date().toISOString() } : { status: remote?.status?.toUpperCase() === "PENDING" || !remote ? "PENDING" : remote.status })
+      .eq("id", row.id).eq("status", "PENDING");
+    if (paid) confirmed++;
+  }));
+  return confirmed;
+}

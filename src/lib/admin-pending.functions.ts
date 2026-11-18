@@ -11,6 +11,10 @@ export type PendingRecord = {
   paymentStatus: string;
   reviewStatus: string;
   createdAt: string;
+  paidAt: string | null;
+  transactionId: string | null;
+  gateway: string;
+  cpf: string | null;
 };
 
 async function assertAdmin(token?: string) {
@@ -29,14 +33,17 @@ export const listPendingRecords = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ token: z.string().optional(), review: z.enum(["PENDENTE", "PAGO"]).default("PENDENTE") }).parse(d ?? {}))
   .handler(async ({ data: input }): Promise<PendingRecord[]> => {
   await assertAdmin(input.token);
+  const { reconcilePendingCharges } = await import("./pix-reconcile.server");
+  await reconcilePendingCharges().catch((e) => console.error("reconcile failed", e));
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data, error } = await supabaseAdmin
+  const query = supabaseAdmin
     .from("pix_charges")
-    .select("id, customer_name, pix_key, pix_key_type, amount_cents, status, review_status, created_at")
-    .not("pix_key", "is", null)
-    .in("review_status", input.review === "PAGO" ? ["PAGO", "PROCESSADO"] : ["PENDENTE"])
-    .order("created_at", { ascending: false })
-    .limit(200);
+    .select("id, identifier, transaction_id, customer_name, pix_key, pix_key_type, amount_cents, status, review_status, created_at, paid_at")
+    .not("pix_key", "is", null);
+  // PAGOS = confirmed by the gateway (status PAID) or manually processed; PENDENTES = neither.
+  const { data, error } = await (input.review === "PAGO"
+    ? query.or("status.eq.PAID,review_status.in.(PAGO,PROCESSADO)").order("paid_at", { ascending: false, nullsFirst: false }).limit(200)
+    : query.neq("status", "PAID").eq("review_status", "PENDENTE").order("created_at", { ascending: false }).limit(200));
   if (error) throw new Error("Falha ao carregar pendentes");
   return (data ?? []).map((r) => ({
     id: r.id,
@@ -47,6 +54,10 @@ export const listPendingRecords = createServerFn({ method: "POST" })
     paymentStatus: r.status,
     reviewStatus: r.review_status,
     createdAt: r.created_at,
+    paidAt: r.paid_at,
+    transactionId: r.transaction_id,
+    gateway: r.identifier.startsWith("amplo-") ? "AmploPay" : r.identifier.startsWith("paradise-") ? "ParadisePags" : r.identifier.startsWith("atenas-") ? "Atenas Pay" : "SigiloPay",
+    cpf: r.pix_key_type === "CPF" ? r.pix_key : null,
   }));
 });
 
@@ -65,7 +76,7 @@ export const deleteAllPendingRecords = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await assertAdmin(data.token);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("pix_charges").delete().eq("review_status", "PENDENTE").not("pix_key", "is", null);
+    const { error } = await supabaseAdmin.from("pix_charges").delete().eq("review_status", "PENDENTE").neq("status", "PAID").not("pix_key", "is", null);
     if (error) throw new Error("Falha ao apagar pendentes");
     return { ok: true };
   });
