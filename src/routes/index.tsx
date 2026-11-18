@@ -1,9 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Check, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
-import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { depositOptions, securityItems, testimonials } from "../lib/crypto-content";
-import openingVideo from "../assets/bcrypto_opening_audio.mp4.asset.json";
-import openingPoster from "../assets/bcrypto_opening_poster.jpg.asset.json";
 import { PixCheckout } from "../components/PixCheckout";
 import { getDepositOptionAvailability } from "../lib/option-settings.functions";
 import { playUiSound } from "../lib/ui-sounds";
@@ -30,9 +28,7 @@ const particles = [
 
 
 function Index() {
-  const [stage, setStage] = useState<"video" | "intro" | "outro" | "signup" | "leaving" | "warp" | "bonus" | "main">("video");
-  const [introStep, setIntroStep] = useState(0);
-  const introStarted = stage !== "video";
+  const [stage, setStage] = useState<"signup" | "leaving" | "warp" | "bonus" | "main">("signup");
   const [name, setName] = useState("");
   const [registeredName, setRegisteredName] = useState("");
   const [selected, setSelected] = useState(4);
@@ -55,23 +51,13 @@ function Index() {
   useEffect(() => {
     const onDown = (e: PointerEvent) => {
       const el = (e.target as HTMLElement | null)?.closest("button, a");
-      if (!el || el.classList.contains("lx-video-tap")) return;
+      if (!el) return;
       if ((el as HTMLButtonElement).disabled || el.getAttribute("aria-disabled") === "true") { playUiSound("error"); return; }
       playUiSound("click");
     };
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
   }, []);
-
-  useEffect(() => {
-    if (!introStarted) return;
-    const t = [
-      setTimeout(() => setIntroStep(1), 1500),
-      setTimeout(() => setStage("outro"), 4000),
-      setTimeout(() => setStage("signup"), 4800),
-    ];
-    return () => t.forEach(clearTimeout);
-  }, [introStarted]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -101,25 +87,7 @@ function Index() {
         ))}
       </div>
 
-      {stage === "video" ? (
-        <OpeningVideo onDone={() => setStage((s) => (s === "video" ? "intro" : s))} />
-      ) : stage === "intro" || stage === "outro" ? (
-        <section className={`lx-splash${stage === "outro" ? " lx-out" : ""}`} aria-live="polite" aria-label="Carregando">
-          <div className="lx-glow" aria-hidden="true" />
-          <div className="lx-beams" aria-hidden="true">
-            {Array.from({ length: 12 }, (_, i) => (
-              <i key={i} style={{ transform: `rotate(${i * 30}deg)`, animationDelay: `${(i % 4) * 90}ms` }} />
-            ))}
-          </div>
-          <div className="lx-stage3d">
-          <div className={`lx-splash-logo${introStep ? " lx-step2" : ""}`}>
-            <span className="lx-ring" aria-hidden="true" />
-            <BrandLogo />
-          </div>
-          <strong className={`lx-wordmark${introStep ? " lx-show" : ""}`}>CRYPTO</strong>
-          </div>
-        </section>
-      ) : stage === "warp" ? (
+      {stage === "warp" ? (
         <section className="lx-warp" aria-live="polite">
           <div className="lx-warp-glow" aria-hidden="true" />
           <div className="lx-warp-particles" aria-hidden="true">
@@ -242,105 +210,6 @@ function Index() {
         </div>
       )}
     </main>
-  );
-}
-
-function playBrandChime() {
-  try {
-    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new Ctx();
-    const now = ctx.currentTime;
-    [220, 330, 440, 660].forEach((f, i) => {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.type = i === 0 ? "sine" : "triangle";
-      o.frequency.setValueAtTime(f, now + 0.6 + i * 0.12);
-      g.gain.setValueAtTime(0, now);
-      g.gain.linearRampToValueAtTime(0.06, now + 0.8 + i * 0.12);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 3.6);
-      o.connect(g).connect(ctx.destination);
-      o.start(now);
-      o.stop(now + 3.8);
-    });
-    setTimeout(() => ctx.close(), 4200);
-  } catch { /* sem áudio disponível */ }
-}
-
-function OpeningVideo({ onDone }: { onDone: () => void }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [fading, setFading] = useState(false);
-  const [needsTap, setNeedsTap] = useState(false);
-  const done = useRef(false);
-  const fadeTimer = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  const finish = useCallback(() => {
-    if (done.current) return;
-    done.current = true;
-    setFading(true);
-    const v = ref.current;
-    if (v && !v.muted) {
-      const start = v.volume;
-      let step = 0;
-      fadeTimer.current = setInterval(() => {
-        step += 1;
-        v.volume = Math.max(0, start * (1 - step / 12));
-        if (step >= 12 && fadeTimer.current) clearInterval(fadeTimer.current);
-      }, 100);
-      playBrandChime();
-    }
-    setTimeout(onDone, 1200);
-  }, [onDone]);
-
-  useEffect(() => {
-    const v = ref.current;
-    if (!v) return;
-    v.muted = false;
-    v.volume = 1;
-    v.play().catch(() => setNeedsTap(true));
-    const cap = setTimeout(finish, 60000);
-    return () => { clearTimeout(cap); if (fadeTimer.current) clearInterval(fadeTimer.current); };
-  }, [finish]);
-
-  function startWithSound() {
-    const v = ref.current;
-    if (!v) return;
-    v.muted = false;
-    v.currentTime = 0;
-    v.play().then(() => setNeedsTap(false)).catch(() => finish());
-  }
-
-  return (
-    <section className={`lx-video${fading ? " lx-video-out" : ""}`} aria-label="Abertura">
-      <video
-        ref={ref}
-        src={openingVideo.url}
-        poster={openingPoster.url}
-        playsInline
-        preload="auto"
-        onTimeUpdate={(e) => {
-          const v = e.currentTarget;
-          if (v.duration && v.duration - v.currentTime < 1.3) finish();
-        }}
-        onEnded={finish}
-        onError={finish}
-      />
-      {!needsTap && !fading ? (
-        <button type="button" className="lx-video-skip" onClick={() => { ref.current?.pause(); finish(); }}>
-          Pular vídeo <span aria-hidden="true">»</span>
-        </button>
-      ) : null}
-      {needsTap ? (
-        <button type="button" className="lx-video-tap" onClick={startWithSound} aria-label="Toque para iniciar com som">
-          <span>TOQUE PARA INICIAR</span>
-        </button>
-      ) : null}
-      <div className="lx-video-flare" aria-hidden="true" />
-      <div className="lx-video-dust" aria-hidden="true">
-        {Array.from({ length: 18 }, (_, i) => (
-          <i key={i} style={{ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 100}%`, animationDelay: `${(i % 6) * 80}ms` }} />
-        ))}
-      </div>
-    </section>
   );
 }
 

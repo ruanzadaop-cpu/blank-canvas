@@ -462,15 +462,7 @@ button, input { font: inherit; }
 .guest-confirm-button.danger { background: linear-gradient(135deg, #ff7a7a, #d93636); color: #fff; }
 
 /* ===== Premium public experience (lx) ===== */
-.lx-splash { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; background: radial-gradient(circle at 50% 42%, oklch(0.2 0.04 80 / .55), oklch(0.05 0.005 80) 62%); transition: opacity .7s ease, transform .7s ease, filter .7s ease; }
-.lx-splash.lx-out { opacity: 0; transform: scale(1.06); filter: blur(6px); }
-.lx-glow { position: absolute; width: 70vmin; height: 70vmin; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--gold) 22%, transparent), transparent 68%); animation: lx-breathe 3s ease-in-out infinite; }
-.lx-splash-logo { position: relative; width: 150px; height: 150px; display: grid; place-items: center; animation: lx-logo-in 1.1s cubic-bezier(.2,.8,.2,1) both; }
-.lx-ring { position: absolute; inset: -18px; border-radius: 50%; border: 1.5px solid color-mix(in oklab, var(--gold) 70%, transparent); box-shadow: 0 0 30px color-mix(in oklab, var(--gold) 25%, transparent), inset 0 0 30px color-mix(in oklab, var(--gold) 15%, transparent); animation: lx-ring 1.3s ease-out both; transition: opacity .6s, transform .6s; }
-.lx-step2 .lx-ring { opacity: 0; transform: scale(1.5); }
 .lx-logo { width: 110px; height: auto; filter: drop-shadow(0 0 18px color-mix(in oklab, var(--gold) 45%, transparent)); }
-.lx-wordmark { position: relative; font-size: 32px; font-weight: 800; letter-spacing: .32em; padding-left: .32em; background: linear-gradient(90deg, oklch(0.72 0.13 78), oklch(0.93 0.11 95), oklch(0.72 0.13 78)); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0; transform: translateY(12px); letter-spacing: .6em; transition: opacity .8s ease, transform .8s ease, letter-spacing 1s ease; }
-.lx-wordmark.lx-show { opacity: 1; transform: none; letter-spacing: .32em; animation: lx-shimmer 2.4s linear infinite; }
 
 .lx-screen { position: relative; z-index: 1; width: min(100%, 460px); margin-inline: auto; min-height: 100svh; padding: clamp(4.5rem, 14vh, 7rem) 22px 3rem; display: flex; flex-direction: column; align-items: center; animation: lx-enter .7s cubic-bezier(.2,.8,.2,1) both; }
 .lx-welcome { margin: 0 0 34px; font-size: clamp(34px, 10vw, 44px); font-weight: 900; letter-spacing: .08em; color: oklch(0.98 0 0); text-shadow: 0 0 24px color-mix(in oklab, var(--gold) 25%, transparent); }
@@ -512,14 +504,10 @@ button, input { font: inherit; }
 .lx-main .review-card, .lx-main .security-card, .lx-main .promise-card { border-color: color-mix(in oklab, var(--gold) 22%, transparent); background: linear-gradient(160deg, oklch(0.12 0.01 80 / .85), oklch(0.05 0 0 / .9)); transition: transform .3s, border-color .3s; }
 .lx-main .review-card:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--gold) 50%, transparent); }
 
-@keyframes lx-logo-in { from { opacity: 0; transform: scale(.7) rotate(-8deg); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
-@keyframes lx-ring { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
-@keyframes lx-breathe { 50% { transform: scale(1.12); opacity: .7; } }
-@keyframes lx-shimmer { to { background-position: -200% 0; } }
 @keyframes lx-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes lx-zoom { from { opacity: 0; transform: scale(.94); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes lx-fill { from { transform: scaleX(0); } }
-@media (prefers-reduced-motion: reduce) { .lx-splash *, .lx-screen, .lx-main, .lx-main .deposit-option, .lx-meter-bar i { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .lx-screen, .lx-main, .lx-main .deposit-option, .lx-meter-bar i { animation: none !important; } }
 
 /* ===== Signup → Bonus transition ===== */
 .lx-signup.lx-leaving { animation: lx-leave .38s cubic-bezier(.4,0,.2,1) forwards; pointer-events: none; }
@@ -608,35 +596,6 @@ button, input { font: inherit; }
   opacity: 0.6;
   cursor: wait;
 }
-
-/* Abertura em vídeo */
-.lx-video { position: fixed; inset: 0; z-index: 20; background: oklch(0.05 0.005 80); overflow: hidden; }
-.lx-video video { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 1s ease, filter 1s ease, transform 1.2s ease; }
-.lx-video-flare { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--gold) 55%, transparent), transparent 60%); mix-blend-mode: screen; transition: opacity .9s ease; }
-.lx-video-dust { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
-.lx-video-dust i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
-.lx-video-out video { opacity: 0; filter: brightness(1.8) blur(8px); transform: scale(1.08); }
-.lx-video-out .lx-video-flare { opacity: 1; }
-.lx-video-out .lx-video-dust { opacity: 1; }
-.lx-video-out .lx-video-dust i { animation: lx-dust-in 1s ease-in both; }
-@keyframes lx-dust-in { to { left: 50%; top: 50%; opacity: 0; transform: scale(.3); } }
-/* Abertura da marca */
-.lx-splash { animation: lx-splash-in .9s ease both; perspective: 900px; }
-@keyframes lx-splash-in { from { opacity: 0; filter: brightness(2); } to { opacity: 1; filter: none; } }
-.lx-stage3d { position: relative; display: flex; flex-direction: column; align-items: center; gap: 34px; transform-style: preserve-3d; animation: lx-camera 4s cubic-bezier(.3,.7,.2,1) both; }
-@keyframes lx-camera { from { transform: translateZ(-260px) rotateX(18deg) rotateY(-22deg); } 70% { transform: translateZ(0) rotateX(0) rotateY(4deg); } to { transform: translateZ(40px) rotateY(0); } }
-.lx-beams { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
-.lx-beams i { position: absolute; width: 2px; height: 50vmax; transform-origin: 50% 0; top: 50%; left: 50%; background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--gold) 80%, transparent)); }
-.lx-beams i::after { content: ""; }
-.lx-beams i { animation: lx-beam 1.4s cubic-bezier(.5,0,.2,1) both; }
-@keyframes lx-beam { from { opacity: 0; clip-path: inset(100% 0 0 0); } 50% { opacity: 1; } to { opacity: 0; clip-path: inset(0 0 100% 0); } }
-@media (prefers-reduced-motion: reduce) { .lx-stage3d, .lx-beams i, .lx-video-dust i { animation: none !important; } }
-
-.lx-video-tap { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: color-mix(in oklab, oklch(0.05 0.005 80) 55%, transparent); border: 0; cursor: pointer; }
-.lx-video-tap span { padding: 14px 26px; border-radius: 999px; border: 1px solid color-mix(in oklab, var(--gold) 70%, transparent); color: var(--gold); font-weight: 700; letter-spacing: .24em; font-size: 13px; animation: lx-breathe 2.4s ease-in-out infinite; }
-
-.lx-video-skip { position: absolute; z-index: 3; right: max(18px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); padding: 10px 18px; border-radius: 999px; border: 1px solid color-mix(in oklab, var(--gold) 55%, transparent); background: color-mix(in oklab, oklch(0.05 0.005 80) 55%, transparent); backdrop-filter: blur(8px); color: var(--gold); font-size: 13px; font-weight: 600; letter-spacing: .08em; cursor: pointer; animation: lx-splash-in .6s ease .8s both; transition: background .25s, transform .25s; }
-.lx-video-skip:hover { background: color-mix(in oklab, var(--gold) 18%, transparent); transform: translateX(2px); }
 
 /* Signup finishing only: existing layout and controls remain unchanged. */
 .lx-signup {
