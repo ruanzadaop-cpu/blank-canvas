@@ -139,11 +139,12 @@ export const getPixChargeStatus = createServerFn({ method: "POST" })
       await supabaseAdmin
         .from("pix_charges")
         .update({ status: "PAID", paid_at: remote.payedAt ?? new Date().toISOString() })
-        .eq("id", data.chargeId);
+        .eq("id", data.chargeId)
+        .neq("status", "PAID");
       return { status: "PAID" };
     }
     if (remote && remote.status.toUpperCase() !== row.status.toUpperCase()) {
-      await supabaseAdmin.from("pix_charges").update({ status: remote.status }).eq("id", data.chargeId);
+      await supabaseAdmin.from("pix_charges").update({ status: remote.status }).eq("id", data.chargeId).neq("status", "PAID");
     }
     return { status: "PENDING" };
   });

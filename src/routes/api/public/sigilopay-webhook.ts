@@ -46,7 +46,9 @@ export const Route = createFileRoute("/api/public/sigilopay-webhook")({
             status: paid ? "PAID" : status,
             paid_at: paid ? (remote.payedAt ?? new Date().toISOString()) : null,
           })
-          .eq("id", row.id);
+          .eq("id", row.id)
+          // A confirmed payment is settled: later notifications never undo or re-date it.
+          .neq("status", "PAID");
 
         if (error) return new Response("could not record status", { status: 500 });
 
