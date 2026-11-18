@@ -99,6 +99,7 @@ function Index() {
         </section>
       ) : stage === "signup" || stage === "leaving" ? (
         <section className={`bco-signup${stage === "leaving" ? " bco-leaving" : ""}`} aria-labelledby="signup-title">
+          <div className="bco-intro-flare" aria-hidden="true" /><div className="bco-intro-beam" aria-hidden="true" />
           <div className="bco-topbar">
             <div className="bco-mini-brand" aria-label="Bcrypto"><BrandLogo /><strong>BCRYPTO</strong></div>
             <span className="bco-flag" role="img" aria-label="Brasil">

@@ -763,3 +763,20 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-bright); o
 .bco-embers i { position: absolute; bottom: -10px; border-radius: 50%; background: var(--bco-gold-hi); box-shadow: 0 0 6px var(--bco-gold), 0 0 14px color-mix(in oklab, var(--bco-gold) 50%, transparent); opacity: 0; animation-name: bco-ember; animation-timing-function: ease-out; animation-iteration-count: infinite; will-change: transform, opacity; }
 @keyframes bco-ember { 0% { transform: translate3d(0,0,0) scale(1); opacity: 0; } 12% { opacity: .85; } 70% { opacity: .35; } 100% { transform: translate3d(var(--dx), -85vh, 0) scale(.3); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .bco-coin3d, .bco-coin-spin, .bco-coin-sheen, .bco-coin-light, .bco-embers i { animation: none; } .bco-embers { display: none; } }
+
+/* Cinematic entrance for the signup screen */
+.bco-topbar { animation: bco-in-down .9s .15s cubic-bezier(.2,.8,.2,1) both; }
+.bco-coin-wrap { animation: bco-in-coin 1.5s .25s cubic-bezier(.16,1,.3,1) both; }
+.bco-title { animation: bco-in-title 1.2s .7s cubic-bezier(.2,.8,.2,1) both; }
+.bco-sub { animation: bco-in-up 1s .95s cubic-bezier(.2,.8,.2,1) both; }
+.bco-card { animation: bco-in-up 1.1s 1.15s cubic-bezier(.2,.8,.2,1) both; }
+.bco-trust { animation: bco-in-up .9s 1.45s ease-out both; }
+.bco-intro-flare { position: absolute; left: 50%; top: 22%; width: 160vmax; height: 160vmax; translate: -50% -50%; border-radius: 50%; pointer-events: none; z-index: 5; background: radial-gradient(circle, color-mix(in oklab, var(--bco-gold-hi) 55%, transparent), color-mix(in oklab, var(--bco-gold) 18%, transparent) 18%, transparent 40%); mix-blend-mode: screen; animation: bco-flare 1.8s ease-out both; }
+.bco-intro-beam { position: absolute; inset: -20% -60%; pointer-events: none; z-index: 5; background: linear-gradient(105deg, transparent 42%, color-mix(in oklab, var(--bco-gold-hi) 28%, transparent) 50%, transparent 58%); mix-blend-mode: screen; transform: translateX(-70%); animation: bco-beam 1.9s .5s cubic-bezier(.4,0,.2,1) both; }
+@keyframes bco-in-down { from { opacity: 0; transform: translateY(-18px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes bco-in-up { from { opacity: 0; transform: translateY(26px) scale(.98); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes bco-in-coin { 0% { opacity: 0; transform: scale(.55) translateY(30px); filter: blur(10px) brightness(2); } 60% { opacity: 1; filter: blur(0) brightness(1.4); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes bco-in-title { from { opacity: 0; letter-spacing: .5em; filter: blur(8px); } to { opacity: 1; letter-spacing: .1em; filter: none; } }
+@keyframes bco-flare { 0% { opacity: 0; transform: scale(.2); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+@keyframes bco-beam { 0% { opacity: 0; transform: translateX(-70%); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateX(70%); } }
+@media (prefers-reduced-motion: reduce) { .bco-topbar, .bco-coin-wrap, .bco-title, .bco-sub, .bco-card, .bco-trust { animation: none; } .bco-intro-flare, .bco-intro-beam { display: none; } }
