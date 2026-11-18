@@ -139,7 +139,11 @@ function Index() {
           </div>
           <div className="bco-coin-wrap" aria-hidden="true">
             <div className="bco-coin-halo" />
-            <img className="bco-coin" src={coinImage} width={816} height={816} alt="" />
+            <div className="bco-coin3d"><div className="bco-coin-spin">
+              {[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map((z) => <img key={z} className={`bco-coin bco-layer${Math.abs(z) === 5 ? " is-face" : ""}`} src={coinImage} width={816} height={816} alt="" style={{ transform: `translateZ(${z * 1.1}px)${z < 0 ? " rotateY(180deg)" : ""}` }} />)}
+              <span className="bco-coin-sheen" />
+            </div></div>
+            <div className="bco-coin-light" />
             {particles.map(([left, top, size, delay], i) => <i key={i} className="bco-spark" style={{ left: `${left}%`, top: `${top}%`, width: size / 2 + 2, height: size / 2 + 2, animationDelay: `${delay * 0.4}s` }} />)}
           </div>
           <h1 id="signup-title" className="bco-title">BCRYPTO</h1>
@@ -152,6 +156,9 @@ function Index() {
             <div className="bco-trust"><span><ShieldCheck />Seguro</span><span><LockKeyhole />Criptografado</span></div>
           </form>
           <div className="bco-floor" aria-hidden="true" />
+          <div className="bco-embers" aria-hidden="true">
+            {Array.from({ length: 22 }, (_, i) => <i key={i} style={{ left: `${(i * 41 + 7) % 100}%`, width: 2 + (i % 4), height: 2 + (i % 4), animationDuration: `${6 + (i % 5) * 1.3}s`, animationDelay: `${-(i * 0.7)}s`, ["--dx" as string]: `${((i % 7) - 3) * 9}px` }} />)}
+          </div>
         </section>
       ) : stage === "bonus" ? (
         <section className="lx-screen lx-bonus" aria-labelledby="bonus-title">
