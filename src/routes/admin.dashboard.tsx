@@ -1,3 +1,4 @@
+import { GATEWAY_IDS, type GatewayId } from "@/lib/pix-types";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -540,7 +541,7 @@ function ProfileScreen({ onLogout }: { onLogout: () => Promise<void> }) {
 }
 
 type GatewayView = Awaited<ReturnType<typeof getGatewaySettings>>;
-const GATEWAY_LABELS = { amplopay: "AmploPay", sigilopay: "SigiloPay" } as const;
+const GATEWAY_LABELS = { amplopay: "AmploPay", sigilopay: "SigiloPay", cashinpay: "Cashin Pay" } as const;
 
 function GatewaysControl() {
   const load = useServerFn(getGatewaySettings);
@@ -553,7 +554,7 @@ function GatewaysControl() {
     load({ data: { token: token() } }).then(setView).catch(() => undefined);
   }, [load]);
 
-  async function save(change: { active?: "amplopay" | "sigilopay"; enable?: { gateway: "amplopay" | "sigilopay"; enabled: boolean } }) {
+  async function save(change: { active?: GatewayId; enable?: { gateway: GatewayId; enabled: boolean } }) {
     if (busy) return;
     setBusy(true);
     try { setView(await update({ data: { token: token(), ...change } })); } finally { setBusy(false); }
@@ -562,7 +563,7 @@ function GatewaysControl() {
   return (
     <>
       <h3 className="option-control-heading">Gateways de Pagamento</h3>
-      {(["amplopay", "sigilopay"] as const).map((id) => {
+      {GATEWAY_IDS.map((id) => {
         const enabled = view?.enabled[id] ?? false;
         const isActive = view?.active === id;
         return (

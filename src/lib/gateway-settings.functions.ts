@@ -25,6 +25,7 @@ async function view(): Promise<AdminGatewayView> {
     configured: {
       amplopay: Boolean(process.env["AMPLOPAY_PUBLIC_KEY"] && process.env["AMPLOPAY_SECRET_KEY"]),
       sigilopay: Boolean(process.env["SIGILOPAY_PUBLIC_KEY"] && process.env["SIGILOPAY_SECRET_KEY"]),
+      cashinpay: Boolean(process.env["CASHIN_PAY_API_KEY"]),
     },
   };
 }
