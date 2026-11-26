@@ -32,3 +32,7 @@
 - [x] Bloquear o envio do cadastro no servidor e atualizar automaticamente a tela ao trancar ou destrancar
 - [x] Adicionar estado e botão Trancar/Destrancar acesso ao painel administrativo
 - [x] Validar regras, autenticação, animação e fluxo completo no celular e computador (17 testes; fluxo real com bloqueio, acesso anônimo recusado e retorno automático)
+
+- [x] Reutilizar a tela inicial no estado trancado, mantendo logo e moeda animada e substituindo somente o formulário pela mensagem
+- [x] Transformar a bandeira do Brasil em acesso administrativo com verificação no servidor e remover o texto “adm”
+- [x] Validar bloqueio do cadastro, retorno automático do formulário e destino da bandeira nos estados autenticado e anônimo (17 testes; fluxo real móvel/desktop, mesma moeda preservada e acesso final liberado)

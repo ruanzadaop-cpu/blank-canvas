@@ -1,10 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, Check, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { depositOptions, securityItems, testimonials } from "../lib/crypto-content";
 import { PixCheckout } from "../components/PixCheckout";
-import { RegistrationLockScreen } from "../components/RegistrationLockScreen";
+import { ADMIN_TOKEN_KEY, verifyAdminAccess } from "../lib/admin-auth.functions";
 import { getDepositOptionAvailability } from "../lib/option-settings.functions";
 import { playUiSound } from "../lib/ui-sounds";
 import coinImage from "../assets/bcrypto-coin.png";
@@ -38,8 +38,10 @@ function Index() {
   const [option90Blocked, setOption90Blocked] = useState(false);
   const [registrationLocked, setRegistrationLocked] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [adminOpening, setAdminOpening] = useState(false);
   const [accessError, setAccessError] = useState("");
   const checkAccess = useServerFn(getDepositOptionAvailability);
+  const navigate = useNavigate();
   const initial = useMemo(() => registeredName.trim().charAt(0).toUpperCase() || "R", [registeredName]);
 
   useEffect(() => {
@@ -102,6 +104,20 @@ function Index() {
     window.scrollTo({ top: 0 });
   }
 
+  async function openAdmin() {
+    if (adminOpening) return;
+    setAdminOpening(true);
+    try {
+      const token = window.localStorage.getItem(ADMIN_TOKEN_KEY) ?? undefined;
+      const access = await verifyAdminAccess({ data: { token } });
+      await navigate({ to: access.authenticated ? "/admin/dashboard" : "/admin" });
+    } catch {
+      await navigate({ to: "/admin" });
+    } finally {
+      setAdminOpening(false);
+    }
+  }
+
   return (
     <main className="crypto-page">
       <div className="crypto-grid" aria-hidden="true" />
@@ -112,9 +128,7 @@ function Index() {
         ))}
       </div>
 
-      {registrationLocked && stage === "signup" ? (
-        <RegistrationLockScreen />
-      ) : stage === "warp" ? (
+      {stage === "warp" ? (
         <section className="lx-warp" aria-live="polite">
           <div className="lx-warp-glow" aria-hidden="true" />
           <div className="lx-warp-particles" aria-hidden="true">
@@ -129,9 +143,9 @@ function Index() {
           <div className="bco-intro-flare" aria-hidden="true" /><div className="bco-intro-beam" aria-hidden="true" />
           <div className="bco-topbar">
             <div className="bco-mini-brand" aria-label="Bcrypto"><BrandLogo /><strong>BCRYPTO</strong></div>
-            <span className="bco-flag" role="img" aria-label="Brasil">
-              <svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="3" fill="#009b3a" /><path d="M14 2.5 25.5 10 14 17.5 2.5 10z" fill="#fedf00" /><circle cx="14" cy="10" r="4.4" fill="#002776" /><path d="M9.8 9.2c2.8-.6 5.8-.2 8.3 1.1" stroke="#fff" strokeWidth=".8" fill="none" /></svg>
-            </span>
+            <button className="bco-flag" type="button" aria-label="Abrir área administrativa" title="Área administrativa" onClick={openAdmin} disabled={adminOpening}>
+              <svg viewBox="0 0 28 20" role="img" aria-label="Bandeira do Brasil"><rect width="28" height="20" rx="3" fill="#009b3a" /><path d="M14 2.5 25.5 10 14 17.5 2.5 10z" fill="#fedf00" /><circle cx="14" cy="10" r="4.4" fill="#002776" /><path d="M9.8 9.2c2.8-.6 5.8-.2 8.3 1.1" stroke="#fff" strokeWidth=".8" fill="none" /></svg>
+            </button>
           </div>
           <div className="bco-coin-wrap" aria-hidden="true">
             <div className="bco-coin-halo" />
@@ -143,20 +157,25 @@ function Index() {
             {particles.map(([left, top, size, delay], i) => <i key={i} className="bco-spark" style={{ left: `${left}%`, top: `${top}%`, width: size / 2 + 2, height: size / 2 + 2, animationDelay: `${delay * 0.4}s` }} />)}
           </div>
           <h1 id="signup-title" className="bco-title">BCRYPTO</h1>
-          <p className="bco-sub">Bem-vindo. Cadastre seu nome para acessar a plataforma e escolher seu depósito.</p>
-          <form className="bco-card" onSubmit={handleSubmit}>
-            <p className="bco-card-label">CADASTRE-SE</p>
-            <label className="sr-only" htmlFor="full-name">Seu nome</label>
-            <div className="bco-field"><UserRound aria-hidden="true" /><input id="full-name" value={name} onChange={(event) => { setName(event.target.value); setAccessError(""); }} placeholder="Seu nome" autoComplete="name" /></div>
-            <button className={`bco-button${name.trim() ? " is-ready" : ""}`} type="submit" disabled={submitting}><span>CONTINUAR</span><ArrowRight aria-hidden="true" /></button>
-            {accessError ? <p className="bco-access-error" role="alert">{accessError}</p> : null}
-            <div className="bco-trust"><span><ShieldCheck />Seguro</span><span><LockKeyhole />Criptografado</span></div>
-          </form>
+          {registrationLocked ? (
+            <p className="bco-locked-message" role="status">Acesso trancado</p>
+          ) : (
+            <>
+              <p className="bco-sub">Bem-vindo. Cadastre seu nome para acessar a plataforma e escolher seu depósito.</p>
+              <form className="bco-card" onSubmit={handleSubmit}>
+                <p className="bco-card-label">CADASTRE-SE</p>
+                <label className="sr-only" htmlFor="full-name">Seu nome</label>
+                <div className="bco-field"><UserRound aria-hidden="true" /><input id="full-name" value={name} onChange={(event) => { setName(event.target.value); setAccessError(""); }} placeholder="Seu nome" autoComplete="name" /></div>
+                <button className={`bco-button${name.trim() ? " is-ready" : ""}`} type="submit" disabled={submitting}><span>CONTINUAR</span><ArrowRight aria-hidden="true" /></button>
+                {accessError ? <p className="bco-access-error" role="alert">{accessError}</p> : null}
+                <div className="bco-trust"><span><ShieldCheck />Seguro</span><span><LockKeyhole />Criptografado</span></div>
+              </form>
+            </>
+          )}
           <div className="bco-floor" aria-hidden="true" />
           <div className="bco-embers" aria-hidden="true">
             {Array.from({ length: 22 }, (_, i) => <i key={i} style={{ left: `${(i * 41 + 7) % 100}%`, width: 2 + (i % 4), height: 2 + (i % 4), animationDuration: `${6 + (i % 5) * 1.3}s`, animationDelay: `${-(i * 0.7)}s`, ["--dx" as string]: `${((i % 7) - 3) * 9}px` }} />)}
           </div>
-          <Link className="bco-adm-link" to="/admin">adm</Link>
         </section>
       ) : stage === "bonus" ? (
         <section className="lx-screen lx-bonus" aria-labelledby="bonus-title">
