@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, Check, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { depositOptions, securityItems, testimonials } from "../lib/crypto-content";
 import { PixCheckout } from "../components/PixCheckout";
+import { RegistrationLockScreen } from "../components/RegistrationLockScreen";
 import { getDepositOptionAvailability } from "../lib/option-settings.functions";
 import { playUiSound } from "../lib/ui-sounds";
 import coinImage from "../assets/bcrypto-coin.png";
@@ -34,17 +36,25 @@ function Index() {
   const [selected, setSelected] = useState(4);
   const [checkoutIndex, setCheckoutIndex] = useState<number | null>(null);
   const [option90Blocked, setOption90Blocked] = useState(false);
+  const [registrationLocked, setRegistrationLocked] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [accessError, setAccessError] = useState("");
+  const checkAccess = useServerFn(getDepositOptionAvailability);
   const initial = useMemo(() => registeredName.trim().charAt(0).toUpperCase() || "R", [registeredName]);
 
   useEffect(() => {
     let cancelled = false;
     const load = () => {
       getDepositOptionAvailability()
-        .then((r) => { if (!cancelled) setOption90Blocked(r.option90Blocked); })
+        .then((r) => {
+          if (cancelled) return;
+          setOption90Blocked(r.option90Blocked);
+          setRegistrationLocked(r.registrationLocked);
+        })
         .catch(() => { /* mantém o estado atual */ });
     };
     load();
-    const id = setInterval(load, 15000);
+    const id = setInterval(load, 4000);
     return () => { cancelled = true; clearInterval(id); };
   }, []);
 
@@ -59,16 +69,31 @@ function Index() {
     return () => document.removeEventListener("pointerdown", onDown);
   }, []);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const cleanName = name.trim();
     if (!cleanName) { playUiSound("error"); document.querySelector(".bco-field")?.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }], { duration: 280 }); return; }
-    if (stage !== "signup") return;
-    playUiSound("confirm");
-    setRegisteredName(cleanName);
-    setStage("leaving");
-    setTimeout(() => { setStage("warp"); window.scrollTo({ top: 0 }); }, 380);
-    setTimeout(() => setStage("bonus"), 1250);
+    if (stage !== "signup" || submitting || registrationLocked) return;
+    setSubmitting(true);
+    setAccessError("");
+    try {
+      const access = await checkAccess();
+      if (access.registrationLocked) {
+        setRegistrationLocked(true);
+        playUiSound("error");
+        return;
+      }
+      playUiSound("confirm");
+      setRegisteredName(cleanName);
+      setStage("leaving");
+      setTimeout(() => { setStage("warp"); window.scrollTo({ top: 0 }); }, 380);
+      setTimeout(() => setStage("bonus"), 1250);
+    } catch {
+      setAccessError("Não foi possível verificar o acesso. Tente novamente.");
+      playUiSound("error");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function showValues() {
@@ -87,7 +112,9 @@ function Index() {
         ))}
       </div>
 
-      {stage === "warp" ? (
+      {registrationLocked && stage === "signup" ? (
+        <RegistrationLockScreen />
+      ) : stage === "warp" ? (
         <section className="lx-warp" aria-live="polite">
           <div className="lx-warp-glow" aria-hidden="true" />
           <div className="lx-warp-particles" aria-hidden="true">
@@ -120,14 +147,16 @@ function Index() {
           <form className="bco-card" onSubmit={handleSubmit}>
             <p className="bco-card-label">CADASTRE-SE</p>
             <label className="sr-only" htmlFor="full-name">Seu nome</label>
-            <div className="bco-field"><UserRound aria-hidden="true" /><input id="full-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Seu nome" autoComplete="name" /></div>
-            <button className={`bco-button${name.trim() ? " is-ready" : ""}`} type="submit"><span>CONTINUAR</span><ArrowRight aria-hidden="true" /></button>
+            <div className="bco-field"><UserRound aria-hidden="true" /><input id="full-name" value={name} onChange={(event) => { setName(event.target.value); setAccessError(""); }} placeholder="Seu nome" autoComplete="name" /></div>
+            <button className={`bco-button${name.trim() ? " is-ready" : ""}`} type="submit" disabled={submitting}><span>CONTINUAR</span><ArrowRight aria-hidden="true" /></button>
+            {accessError ? <p className="bco-access-error" role="alert">{accessError}</p> : null}
             <div className="bco-trust"><span><ShieldCheck />Seguro</span><span><LockKeyhole />Criptografado</span></div>
           </form>
           <div className="bco-floor" aria-hidden="true" />
           <div className="bco-embers" aria-hidden="true">
             {Array.from({ length: 22 }, (_, i) => <i key={i} style={{ left: `${(i * 41 + 7) % 100}%`, width: 2 + (i % 4), height: 2 + (i % 4), animationDuration: `${6 + (i % 5) * 1.3}s`, animationDelay: `${-(i * 0.7)}s`, ["--dx" as string]: `${((i % 7) - 3) * 9}px` }} />)}
           </div>
+          <Link className="bco-adm-link" to="/admin">adm</Link>
         </section>
       ) : stage === "bonus" ? (
         <section className="lx-screen lx-bonus" aria-labelledby="bonus-title">

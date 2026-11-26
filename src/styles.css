@@ -780,3 +780,26 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-bright); o
 @keyframes bco-flare { 0% { opacity: 0; transform: scale(.2); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
 @keyframes bco-beam { 0% { opacity: 0; transform: translateX(-70%); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateX(70%); } }
 @media (prefers-reduced-motion: reduce) { .bco-topbar, .bco-coin-wrap, .bco-title, .bco-sub, .bco-card, .bco-trust { animation: none; } .bco-intro-flare, .bco-intro-beam { display: none; } }
+
+/* Registration access: discreet admin entry and animated locked state. */
+.bco-adm-link { position: absolute; z-index: 8; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); translate: -50% 0; padding: 7px 10px; color: color-mix(in oklab, var(--gold) 46%, transparent); font: 600 9px/1 "Manrope", Arial, sans-serif; letter-spacing: .08em; text-decoration: none; text-transform: lowercase; transition: color .2s; }
+.bco-adm-link:hover { color: var(--gold-bright); }
+.bco-access-error { margin: 12px 0 0; color: oklch(0.78 0.14 30); font-size: 12px; line-height: 1.45; text-align: center; }
+.access-locked { --lock-gold: oklch(0.82 0.15 85); --lock-gold-hi: oklch(0.95 0.1 95); position: relative; z-index: 3; min-height: 100svh; display: grid; place-items: center; overflow: hidden; padding: 48px 24px 64px; background: radial-gradient(circle at 50% 42%, color-mix(in oklab, var(--lock-gold) 9%, transparent), transparent min(72vw, 430px)), var(--ink); color: oklch(0.96 0.01 90); font-family: "Manrope", Arial, sans-serif; text-align: center; }
+.access-locked-glow { position: absolute; left: 50%; top: 46%; width: min(88vw, 460px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--lock-gold) 18%, transparent), transparent 66%); filter: blur(12px); animation: access-glow 5s ease-in-out infinite; pointer-events: none; }
+.access-locked-content { position: relative; width: min(100%, 430px); display: grid; justify-items: center; transform: translateY(-2vh); }
+.access-lock { width: clamp(190px, 56vw, 270px); height: auto; overflow: visible; }
+.access-lock-shackle { transform-box: fill-box; transform-origin: center bottom; animation: access-shackle-close 1.25s .18s cubic-bezier(.32,.72,.24,1) both; }
+.access-lock-body { transform-box: fill-box; transform-origin: center bottom; animation: access-body-close 1.35s .1s cubic-bezier(.2,.8,.2,1) both; }
+.access-lock-shine { transform-box: fill-box; animation: access-metal-shine 5.8s 1.8s ease-in-out infinite; }
+.access-locked h1 { margin: 12px 0 0; color: var(--lock-gold-hi); font-family: "Cinzel", Georgia, serif; font-size: clamp(28px, 8vw, 42px); line-height: 1.15; letter-spacing: .025em; text-shadow: 0 0 28px color-mix(in oklab, var(--lock-gold) 28%, transparent); animation: access-copy-in .8s .85s ease-out both; }
+.access-locked p { margin: 13px 0 0; color: oklch(0.7 0.02 85); font-size: clamp(13px, 3.8vw, 16px); line-height: 1.55; animation: access-copy-in .8s 1.05s ease-out both; }
+@keyframes access-shackle-close { 0% { transform: translateY(-54px); } 62% { transform: translateY(4px); } 76% { transform: translateY(-2px); } 88%, 100% { transform: translateY(0); } }
+@keyframes access-body-close { 0% { opacity: 0; transform: translateY(16px) scale(.96); } 30% { opacity: 1; } 72% { transform: translateY(0) scale(1); } 80% { transform: translateY(3px) scale(1.006); } 100% { opacity: 1; transform: none; } }
+@keyframes access-metal-shine { 0%, 56% { opacity: 0; transform: translateX(0) skewX(-18deg); } 64% { opacity: .75; } 82%, 100% { opacity: 0; transform: translateX(360px) skewX(-18deg); } }
+@keyframes access-glow { 50% { opacity: .58; transform: scale(.92); } }
+@keyframes access-copy-in { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@media (min-width: 700px) { .access-lock { width: 290px; } .access-locked-content { transform: translateY(-3vh); } }
+@media (prefers-reduced-motion: reduce) { .access-lock-shackle, .access-lock-body, .access-locked-glow, .access-locked h1, .access-locked p { animation: none; } .access-lock-shine { display: none; } }
+.access-control-error { margin: 8px 0 0; color: oklch(0.72 0.16 30); font-size: 12px; }
+@media (max-width: 480px) { .registration-access-card { align-items: stretch; flex-direction: column; } .registration-access-card .option-control-toggle { width: 100%; } }

@@ -26,3 +26,9 @@
 - [x] Validar a seção Convidado no celular e computador
 - [x] Corrigir abertura do painel de detalhes em todos os convidados
 - [x] Corrigir dados e confirmação demonstrativa no painel de detalhes
+
+- [x] Adicionar configuração persistente de acesso ao cadastro, liberada por padrão e alterável somente pelo administrador
+- [x] Criar tela responsiva de acesso trancado com cadeado dourado animado e link discreto para o login ADM
+- [x] Bloquear o envio do cadastro no servidor e atualizar automaticamente a tela ao trancar ou destrancar
+- [x] Adicionar estado e botão Trancar/Destrancar acesso ao painel administrativo
+- [x] Validar regras, autenticação, animação e fluxo completo no celular e computador (17 testes; fluxo real com bloqueio, acesso anônimo recusado e retorno automático)

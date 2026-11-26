@@ -3,6 +3,7 @@ import { useSession } from "@tanstack/react-start/server";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
+import { isRegistrationLocked, REGISTRATION_ACCESS_KEY } from "./registration-access";
 
 const OPTION_90_KEY = "option_90_blocked";
 
@@ -18,25 +19,31 @@ async function assertAdmin(token?: string) {
   if (!session.data.authenticated) throw new Error("Unauthorized");
 }
 
-async function readOption90Blocked(): Promise<boolean> {
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
-  const supabasePublic = createClient<Database>(process.env["SUPABASE_URL"]!, key, {
-    auth: { persistSession: false },
-    global: {
-      fetch: (input, init) => {
-        const h = new Headers(init?.headers);
-        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
-        h.set("apikey", key);
-        return fetch(input, { ...init, headers: h });
-      },
-    },
-  });
-  const { data } = await supabasePublic.from("app_settings").select("value").eq("key", OPTION_90_KEY).maybeSingle();
-  return data?.value === "true";
-}
-
 export const getDepositOptionAvailability = createServerFn({ method: "GET" }).handler(
-  async (): Promise<{ option90Blocked: boolean }> => ({ option90Blocked: await readOption90Blocked() }),
+  async (): Promise<{ option90Blocked: boolean; registrationLocked: boolean }> => {
+    const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
+    const supabasePublic = createClient<Database>(process.env["SUPABASE_URL"]!, key, {
+      auth: { persistSession: false },
+      global: {
+        fetch: (input, init) => {
+          const h = new Headers(init?.headers);
+          if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
+          h.set("apikey", key);
+          return fetch(input, { ...init, headers: h });
+        },
+      },
+    });
+    const { data, error } = await supabasePublic
+      .from("app_settings")
+      .select("key, value")
+      .in("key", [OPTION_90_KEY, REGISTRATION_ACCESS_KEY]);
+    if (error) throw new Error("Falha ao consultar configuração");
+    const values = new Map(data.map((setting) => [setting.key, setting.value]));
+    return {
+      option90Blocked: values.get(OPTION_90_KEY) === "true",
+      registrationLocked: isRegistrationLocked(values.get(REGISTRATION_ACCESS_KEY)),
+    };
+  },
 );
 
 export const setDepositOptionBlocked = createServerFn({ method: "POST" })
@@ -49,4 +56,16 @@ export const setDepositOptionBlocked = createServerFn({ method: "POST" })
       .upsert({ key: OPTION_90_KEY, value: data.blocked ? "true" : "false", updated_at: new Date().toISOString() });
     if (error) throw new Error("Falha ao salvar configuração");
     return { ok: true as const, option90Blocked: data.blocked };
+  });
+
+export const setRegistrationAccess = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ locked: z.boolean(), token: z.string().optional() }).parse(d))
+  .handler(async ({ data }) => {
+    await assertAdmin(data.token);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("app_settings")
+      .upsert({ key: REGISTRATION_ACCESS_KEY, value: data.locked ? "true" : "false", updated_at: new Date().toISOString() });
+    if (error) throw new Error("Falha ao salvar configuração");
+    return { ok: true as const, registrationLocked: data.locked };
   });

@@ -27,7 +27,7 @@ import { ADMIN_LOCAL_KEY, ADMIN_TOKEN_KEY, logoutAdmin, verifyAdminAccess } from
 import { adminDepositors, adminFinancialData, adminReferrals, adminTransactions } from "../lib/admin-content";
 import { depositOptions } from "../lib/crypto-content";
 import { deleteAllPendingRecords, listPendingRecords, processPendingRecord, type PendingRecord } from "../lib/admin-pending.functions";
-import { getDepositOptionAvailability, setDepositOptionBlocked } from "../lib/option-settings.functions";
+import { getDepositOptionAvailability, setDepositOptionBlocked, setRegistrationAccess } from "../lib/option-settings.functions";
 import { getGatewaySettings, updateGatewaySettings } from "../lib/gateway-settings.functions";
 import {
   applyTrade,
@@ -533,6 +533,7 @@ function ProfileScreen({ onLogout }: { onLogout: () => Promise<void> }) {
       <ScreenTitle eyebrow="CONTA ADMINISTRATIVA" title="Perfil" />
       <div className="profile-admin-card"><div className="profile-admin-avatar">R</div><h2>Ruan</h2><p>Administrador principal</p><span><ShieldCheck /> Acesso verificado</span></div>
       <div className="profile-options"><button type="button"><User /> Dados do perfil <ChevronRight /></button><button type="button"><ShieldCheck /> Segurança <ChevronRight /></button></div>
+      <RegistrationAccessControl />
       <Option90Control />
       <GatewaysControl />
       <button type="button" className="admin-logout" onClick={onLogout}><LogOut /> Sair do painel</button>
@@ -589,6 +590,61 @@ function GatewaysControl() {
         );
       })}
     </>
+  );
+}
+
+function RegistrationAccessControl() {
+  const updateAccess = useServerFn(setRegistrationAccess);
+  const [locked, setLocked] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => {
+      getDepositOptionAvailability()
+        .then((r) => { if (!cancelled) setLocked(r.registrationLocked); })
+        .catch(() => { /* mantém o estado atual */ });
+    };
+    load();
+    const timer = window.setInterval(load, 10000);
+    return () => { cancelled = true; window.clearInterval(timer); };
+  }, []);
+
+  async function toggle() {
+    if (locked === null || busy) return;
+    setBusy(true);
+    setError(false);
+    try {
+      const result = await updateAccess({
+        data: { locked: !locked, token: window.localStorage.getItem(ADMIN_TOKEN_KEY) ?? undefined },
+      });
+      setLocked(result.registrationLocked);
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="option-control-card registration-access-card">
+      <div className="option-control-info">
+        <h3>Acesso ao cadastro</h3>
+        <p className={locked === null ? "" : locked ? "is-blocked" : "is-active"}>
+          {locked === null ? "Carregando..." : locked ? "TRANCADO — cadastros fechados" : "LIBERADO — cadastros abertos"}
+        </p>
+        {error ? <p className="access-control-error" role="alert">Não foi possível salvar. Verifique sua sessão.</p> : null}
+      </div>
+      <button
+        type="button"
+        className={`option-control-toggle${locked ? " is-blocked" : ""}`}
+        onClick={toggle}
+        disabled={locked === null || busy}
+      >
+        {busy ? "Salvando..." : locked ? "Destrancar acesso" : "Trancar acesso"}
+      </button>
+    </div>
   );
 }
 
