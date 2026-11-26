@@ -66,10 +66,11 @@ export const createPixCharge = createServerFn({ method: "POST" })
     const { loadGatewaySettings } = await import("./payment-gateway.server");
     const gateways = await loadGatewaySettings();
     if (!gateways.enabled[gateways.active]) throw new Error("Pagamentos temporariamente indisponíveis.");
-    const prefix = { amplopay: "amplo", cashinpay: "cashin", sigilopay: "crypto" }[gateways.active];
+    const prefix = { amplopay: "amplo", cashinpay: "cashin", ironpay: "iron", sigilopay: "crypto" }[gateways.active];
     const identifier = `${prefix}-${requestId}`;
     const createCharge = gateways.active === "amplopay" ? (await import("./amplopay.server")).createPixCharge
       : gateways.active === "cashinpay" ? (await import("./cashinpay.server")).createPixCharge
+      : gateways.active === "ironpay" ? (await import("./ironpay.server")).createPixCharge
       : createRemoteCharge;
     const charge = await createCharge({
       identifier,
@@ -138,7 +139,9 @@ export const getPixChargeStatus = createServerFn({ method: "POST" })
       ? await (await import("./amplopay.server")).fetchTransactionStatus(row.transaction_id)
       : gateway === "cashinpay"
         ? await (await import("./cashinpay.server")).fetchTransactionStatus(row.transaction_id)
-        : await fetchTransactionStatus(row.transaction_id);
+        : gateway === "ironpay"
+          ? await (await import("./ironpay.server")).fetchTransactionStatus(row.transaction_id)
+          : await fetchTransactionStatus(row.transaction_id);
     if (remote && isPaidStatus(remote.status)) {
       await supabaseAdmin
         .from("pix_charges")

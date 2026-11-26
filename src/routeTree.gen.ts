@@ -15,6 +15,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
 import { Route as ApiPublicAmplopayWebhookRouteImport } from './routes/api/public/amplopay-webhook'
 import { Route as ApiPublicCashinpayWebhookRouteImport } from './routes/api/public/cashinpay-webhook'
+import { Route as ApiPublicIronpayWebhookRouteImport } from './routes/api/public/ironpay-webhook'
 import { Route as ApiPublicSigilopayWebhookRouteImport } from './routes/api/public/sigilopay-webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -49,6 +50,11 @@ const ApiPublicCashinpayWebhookRoute =
     path: '/api/public/cashinpay-webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicIronpayWebhookRoute = ApiPublicIronpayWebhookRouteImport.update({
+  id: '/api/public/ironpay-webhook',
+  path: '/api/public/ironpay-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSigilopayWebhookRoute =
   ApiPublicSigilopayWebhookRouteImport.update({
     id: '/api/public/sigilopay-webhook',
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/api/public/amplopay-webhook': typeof ApiPublicAmplopayWebhookRoute
   '/api/public/cashinpay-webhook': typeof ApiPublicCashinpayWebhookRoute
+  '/api/public/ironpay-webhook': typeof ApiPublicIronpayWebhookRoute
   '/api/public/sigilopay-webhook': typeof ApiPublicSigilopayWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -71,6 +78,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/api/public/amplopay-webhook': typeof ApiPublicAmplopayWebhookRoute
   '/api/public/cashinpay-webhook': typeof ApiPublicCashinpayWebhookRoute
+  '/api/public/ironpay-webhook': typeof ApiPublicIronpayWebhookRoute
   '/api/public/sigilopay-webhook': typeof ApiPublicSigilopayWebhookRoute
 }
 export interface FileRoutesById {
@@ -81,6 +89,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/api/public/amplopay-webhook': typeof ApiPublicAmplopayWebhookRoute
   '/api/public/cashinpay-webhook': typeof ApiPublicCashinpayWebhookRoute
+  '/api/public/ironpay-webhook': typeof ApiPublicIronpayWebhookRoute
   '/api/public/sigilopay-webhook': typeof ApiPublicSigilopayWebhookRoute
 }
 export interface FileRouteTypes {
@@ -92,6 +101,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/api/public/amplopay-webhook'
     | '/api/public/cashinpay-webhook'
+    | '/api/public/ironpay-webhook'
     | '/api/public/sigilopay-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -100,6 +110,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/api/public/amplopay-webhook'
     | '/api/public/cashinpay-webhook'
+    | '/api/public/ironpay-webhook'
     | '/api/public/sigilopay-webhook'
   id:
     | '__root__'
@@ -109,6 +120,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/api/public/amplopay-webhook'
     | '/api/public/cashinpay-webhook'
+    | '/api/public/ironpay-webhook'
     | '/api/public/sigilopay-webhook'
   fileRoutesById: FileRoutesById
 }
@@ -117,6 +129,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   ApiPublicAmplopayWebhookRoute: typeof ApiPublicAmplopayWebhookRoute
   ApiPublicCashinpayWebhookRoute: typeof ApiPublicCashinpayWebhookRoute
+  ApiPublicIronpayWebhookRoute: typeof ApiPublicIronpayWebhookRoute
   ApiPublicSigilopayWebhookRoute: typeof ApiPublicSigilopayWebhookRoute
 }
 
@@ -164,6 +177,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCashinpayWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ironpay-webhook': {
+      id: '/api/public/ironpay-webhook'
+      path: '/api/public/ironpay-webhook'
+      fullPath: '/api/public/ironpay-webhook'
+      preLoaderRoute: typeof ApiPublicIronpayWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/sigilopay-webhook': {
       id: '/api/public/sigilopay-webhook'
       path: '/api/public/sigilopay-webhook'
@@ -191,6 +211,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   ApiPublicAmplopayWebhookRoute: ApiPublicAmplopayWebhookRoute,
   ApiPublicCashinpayWebhookRoute: ApiPublicCashinpayWebhookRoute,
+  ApiPublicIronpayWebhookRoute: ApiPublicIronpayWebhookRoute,
   ApiPublicSigilopayWebhookRoute: ApiPublicSigilopayWebhookRoute,
 }
 export const routeTree = rootRouteImport
