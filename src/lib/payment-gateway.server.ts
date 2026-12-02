@@ -25,14 +25,51 @@ export function resolveGatewaySettings(rows: { key: string; value: string }[]): 
   };
 }
 
+/** Gateway used when the database is paused or unreachable (owner's choice). */
+export const OFFLINE_GATEWAY: GatewayId = "ironpay";
+
+export function offlineGatewaySettings(): GatewaySettings {
+  return {
+    active: OFFLINE_GATEWAY,
+    enabled: { amplopay: false, sigilopay: false, cashinpay: false, ironpay: false, [OFFLINE_GATEWAY]: true },
+    offline: true,
+  };
+}
+
 export async function loadGatewaySettings(): Promise<GatewaySettings> {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data, error } = await supabaseAdmin
-    .from("app_settings")
-    .select("key, value")
-    .in("key", Object.values(GATEWAY_KEYS));
-  if (error) throw new Error("Não foi possível verificar a gateway de pagamento.");
-  return resolveGatewaySettings(data ?? []);
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
+      .from("app_settings")
+      .select("key, value")
+      .in("key", Object.values(GATEWAY_KEYS))
+      .abortSignal(AbortSignal.timeout(4000));
+    if (error) throw error;
+    return resolveGatewaySettings(data ?? []);
+  } catch (error) {
+    console.error("gateway settings unavailable, using offline gateway", error instanceof Error ? error.message : error);
+    return offlineGatewaySettings();
+  }
+}
+
+type ChargeInput = { identifier: string; amount: number; client: { name: string; email: string; phone: string; document: string } };
+
+/** Creates a real Pix charge with the given gateway. */
+export async function createGatewayCharge(gateway: GatewayId, input: ChargeInput) {
+  const create = gateway === "amplopay" ? (await import("./amplopay.server")).createPixCharge
+    : gateway === "cashinpay" ? (await import("./cashinpay.server")).createPixCharge
+    : gateway === "ironpay" ? (await import("./ironpay.server")).createPixCharge
+    : (await import("./sigilopay.server")).createPixCharge;
+  return create(input);
+}
+
+/** Reads the real charge status from the given gateway. */
+export async function fetchGatewayStatus(gateway: GatewayId, transactionId: string) {
+  const mod = gateway === "amplopay" ? await import("./amplopay.server")
+    : gateway === "cashinpay" ? await import("./cashinpay.server")
+    : gateway === "ironpay" ? await import("./ironpay.server")
+    : await import("./sigilopay.server");
+  return mod.fetchTransactionStatus(transactionId);
 }
 
 /** null = legacy gateway removed from the site (history only, no remote lookup). */

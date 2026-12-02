@@ -21,9 +21,39 @@ const createSchema = z.object({
 export const createPixCharge = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => createSchema.parse(data))
   .handler(async ({ data }): Promise<PixChargeView> => {
-    const { createPixCharge: createRemoteCharge, isPaidStatus } = await import("./sigilopay.server");
+    const { isPaidStatus } = await import("./sigilopay.server");
     const { runCheckoutOnce, checkoutFingerprint } = await import("./pix-idempotency.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { loadGatewaySettings, createGatewayCharge } = await import("./payment-gateway.server");
+    const gateways = await loadGatewaySettings();
+    const client = {
+      name: data.name,
+      email: GATEWAY_PLACEHOLDER.email,
+      phone: GATEWAY_PLACEHOLDER.phone,
+      document: GATEWAY_PLACEHOLDER.document,
+    };
+    const prefixes = { amplopay: "amplo", cashinpay: "cashin", ironpay: "iron", sigilopay: "crypto" } as const;
+
+    // Banco de dados indisponível: gera o Pix direto na gateway fixa, sem gravar nada.
+    if (gateways.offline) {
+      const { requestId: offlineSupplied, ...offlinePayment } = data;
+      const offlineFingerprint = await checkoutFingerprint(offlinePayment);
+      const offlineRequestId = offlineSupplied ?? offlineFingerprint;
+      const { runOfflineCheckoutOnce, signOfflineChargeId } = await import("./pix-offline.server");
+      return runOfflineCheckoutOnce(offlineRequestId, offlineFingerprint, async () => {
+        const charge = await createGatewayCharge(gateways.active, {
+          identifier: `${prefixes[gateways.active]}-${offlineRequestId}`,
+          amount: Number((data.amountCents / 100).toFixed(2)),
+          client,
+        });
+        return {
+          chargeId: signOfflineChargeId(gateways.active, charge.transactionId),
+          amountCents: data.amountCents,
+          pixCode: charge.pixCode,
+          status: isPaidStatus(charge.status) ? "PAID" : "PENDING",
+        };
+      });
+    }
 
     // Validação server-side: impede criar cobrança da opção 90 enquanto bloqueada,
     // mesmo em requisição direta fora da interface.
@@ -63,24 +93,12 @@ export const createPixCharge = createServerFn({ method: "POST" })
         if (error) throw new Error("Não foi possível concluir o registro do pagamento.");
       },
     }, requestId, fingerprint, async () => {
-    const { loadGatewaySettings } = await import("./payment-gateway.server");
-    const gateways = await loadGatewaySettings();
     if (!gateways.enabled[gateways.active]) throw new Error("Pagamentos temporariamente indisponíveis.");
-    const prefix = { amplopay: "amplo", cashinpay: "cashin", ironpay: "iron", sigilopay: "crypto" }[gateways.active];
-    const identifier = `${prefix}-${requestId}`;
-    const createCharge = gateways.active === "amplopay" ? (await import("./amplopay.server")).createPixCharge
-      : gateways.active === "cashinpay" ? (await import("./cashinpay.server")).createPixCharge
-      : gateways.active === "ironpay" ? (await import("./ironpay.server")).createPixCharge
-      : createRemoteCharge;
-    const charge = await createCharge({
+    const identifier = `${prefixes[gateways.active]}-${requestId}`;
+    const charge = await createGatewayCharge(gateways.active, {
       identifier,
       amount: Number((data.amountCents / 100).toFixed(2)),
-      client: {
-        name: data.name,
-        email: GATEWAY_PLACEHOLDER.email,
-        phone: GATEWAY_PLACEHOLDER.phone,
-        document: GATEWAY_PLACEHOLDER.document,
-      },
+      client,
     });
 
     const { data: row, error } = await supabaseAdmin
@@ -117,10 +135,21 @@ export const createPixCharge = createServerFn({ method: "POST" })
   });
 
 export const getPixChargeStatus = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => z.object({ chargeId: z.string().uuid() }).parse(data))
+  .inputValidator((data: unknown) => z.object({ chargeId: z.union([z.string().uuid(), z.string().startsWith("off.").max(400)]) }).parse(data))
   .handler(async ({ data }): Promise<{ status: "PENDING" | "PAID" }> => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { fetchTransactionStatus, isPaidStatus } = await import("./sigilopay.server");
+
+    // Cobrança criada sem banco de dados: consulta direto na gateway.
+    if (data.chargeId.startsWith("off.")) {
+      const { readOfflineChargeId } = await import("./pix-offline.server");
+      const offline = readOfflineChargeId(data.chargeId);
+      if (!offline) return { status: "PENDING" };
+      const { fetchGatewayStatus } = await import("./payment-gateway.server");
+      const remote = await fetchGatewayStatus(offline.gateway, offline.transactionId).catch(() => null);
+      return { status: remote && isPaidStatus(remote.status) ? "PAID" : "PENDING" };
+    }
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: row } = await supabaseAdmin
       .from("pix_charges")

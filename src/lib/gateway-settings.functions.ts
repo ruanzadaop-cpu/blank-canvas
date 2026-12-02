@@ -49,6 +49,7 @@ export const updateGatewaySettings = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await assertAdmin(data.token);
     const { GATEWAY_KEYS } = await import("./payment-gateway.server");
+    if ((await view()).offline) throw new Error("Banco de dados indisponível");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const now = new Date().toISOString();
     const rows: { key: string; value: string; updated_at: string }[] = [];

@@ -329,12 +329,16 @@ function PendingSection({ review }: { review: "PENDENTE" | "PAGO" }) {
   const process = useServerFn(processPendingRecord);
   const [items, setItems] = useState<PendingRecord[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [offline, setOffline] = useState(false);
   const [selected, setSelected] = useState<PendingRecord | null>(null);
   const [busy, setBusy] = useState(false);
   const [isBrowser, setIsBrowser] = useState(false);
 
   async function load() {
-    try { setItems(await list({ data: { review, token: window.localStorage.getItem(ADMIN_TOKEN_KEY) ?? undefined } })); setFailed(false); } catch { setFailed(true); setItems((prev) => prev ?? []); }
+    try {
+      const result = await list({ data: { review, token: window.localStorage.getItem(ADMIN_TOKEN_KEY) ?? undefined } });
+      setItems(result.items); setOffline(result.offline); setFailed(false);
+    } catch { setFailed(true); setItems((prev) => prev ?? []); }
   }
   useEffect(() => {
     setIsBrowser(true);
@@ -366,7 +370,8 @@ function PendingSection({ review }: { review: "PENDENTE" | "PAGO" }) {
       <div className="depositors-list">
         {items === null && <p className="depositors-note">Carregando...</p>}
         {failed && <p className="depositors-note">Sessão expirada. <button type="button" className="gold" onClick={() => { window.localStorage.removeItem(ADMIN_LOCAL_KEY); window.localStorage.removeItem(ADMIN_TOKEN_KEY); window.location.href = "/admin"; }}>Entrar novamente</button></p>}
-        {items && items.length === 0 && !failed && <p className="depositors-note">{isPending ? "Nenhum pagamento pendente no momento." : "Nenhum pagamento confirmado ainda."}</p>}
+        {offline && !failed && <p className="depositors-note">Banco de dados pausado: os depósitos não ficam salvos aqui. Consulte-os no painel da Iron Pay.</p>}
+        {items && items.length === 0 && !failed && !offline && <p className="depositors-note">{isPending ? "Nenhum pagamento pendente no momento." : "Nenhum pagamento confirmado ainda."}</p>}
         {items?.map((p) => (
           <article key={p.id} className="depositor-card">
             <button type="button" className="depositor-summary" onClick={() => setSelected(p)} aria-haspopup="dialog">
@@ -549,10 +554,12 @@ function GatewaysControl() {
   const update = useServerFn(updateGatewaySettings);
   const [view, setView] = useState<GatewayView | null>(null);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const token = () => window.localStorage.getItem(ADMIN_TOKEN_KEY) ?? undefined;
+  const offline = view?.offline === true;
 
   useEffect(() => {
-    load({ data: { token: token() } }).then(setView).catch(() => undefined);
+    load({ data: { token: token() } }).then(setView).catch(() => setFailed(true));
   }, [load]);
 
   async function save(change: { active?: GatewayId; enable?: { gateway: GatewayId; enabled: boolean } }) {
@@ -564,6 +571,8 @@ function GatewaysControl() {
   return (
     <>
       <h3 className="option-control-heading">Gateways de Pagamento</h3>
+      {offline ? <p className="depositors-note">Banco de dados pausado: o site gera Pix pela {GATEWAY_LABELS[view.active]}, sem opção de troca.</p> : null}
+      {failed && !view ? <p className="depositors-note">Não foi possível carregar as gateways.</p> : null}
       {GATEWAY_IDS.map((id) => {
         const enabled = view?.enabled[id] ?? false;
         const isActive = view?.active === id;
@@ -572,16 +581,16 @@ function GatewaysControl() {
             <div className="option-control-info">
               <h3>{GATEWAY_LABELS[id]}{isActive ? " — em uso no site" : ""}</h3>
               <p className={enabled ? "is-active" : "is-blocked"}>
-                {!view ? "Carregando..." : `${enabled ? "ATIVADA" : "DESATIVADA"}${view.configured[id] ? "" : " — chave não configurada"}`}
+                {!view ? (failed ? "Indisponível" : "Carregando...") : `${enabled ? "ATIVADA" : "DESATIVADA"}${view.configured[id] ? "" : " — chave não configurada"}`}
               </p>
             </div>
             {view && !isActive ? (
-              <button type="button" className="option-control-toggle" disabled={busy} onClick={() => save({ active: id })}>USAR</button>
+              <button type="button" className="option-control-toggle" disabled={busy || offline} onClick={() => save({ active: id })}>USAR</button>
             ) : null}
             <button
               type="button"
               className={`option-control-toggle${enabled ? " is-blocked" : ""}`}
-              disabled={!view || busy}
+              disabled={!view || busy || offline}
               onClick={() => save({ enable: { gateway: id, enabled: !enabled } })}
             >
               {busy ? "Salvando..." : enabled ? "DESATIVAR" : "ATIVAR"}
@@ -598,12 +607,13 @@ function RegistrationAccessControl() {
   const [locked, setLocked] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [offline, setOffline] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     const load = () => {
       getDepositOptionAvailability()
-        .then((r) => { if (!cancelled) setLocked(r.registrationLocked); })
+        .then((r) => { if (!cancelled) { setLocked(r.registrationLocked); setOffline(r.offline); } })
         .catch(() => { /* mantém o estado atual */ });
     };
     load();
@@ -612,7 +622,7 @@ function RegistrationAccessControl() {
   }, []);
 
   async function toggle() {
-    if (locked === null || busy) return;
+    if (locked === null || busy || offline) return;
     setBusy(true);
     setError(false);
     try {
@@ -632,7 +642,7 @@ function RegistrationAccessControl() {
       <div className="option-control-info">
         <h3>Acesso ao cadastro</h3>
         <p className={locked === null ? "" : locked ? "is-blocked" : "is-active"}>
-          {locked === null ? "Carregando..." : locked ? "TRANCADO — cadastros fechados" : "LIBERADO — cadastros abertos"}
+          {locked === null ? "Carregando..." : offline ? "LIBERADO — banco de dados pausado, sem opção de trancar" : locked ? "TRANCADO — cadastros fechados" : "LIBERADO — cadastros abertos"}
         </p>
         {error ? <p className="access-control-error" role="alert">Não foi possível salvar. Verifique sua sessão.</p> : null}
       </div>
@@ -640,7 +650,7 @@ function RegistrationAccessControl() {
         type="button"
         className={`option-control-toggle${locked ? " is-blocked" : ""}`}
         onClick={toggle}
-        disabled={locked === null || busy}
+        disabled={locked === null || busy || offline}
       >
         {busy ? "Salvando..." : locked ? "Destrancar acesso" : "Trancar acesso"}
       </button>
@@ -651,17 +661,18 @@ function RegistrationAccessControl() {
 function Option90Control() {
   const [blocked, setBlocked] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
+  const [offline, setOffline] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     getDepositOptionAvailability()
-      .then((r) => { if (!cancelled) setBlocked(r.option90Blocked); })
+      .then((r) => { if (!cancelled) { setBlocked(r.option90Blocked); setOffline(r.offline); } })
       .catch(() => { /* mantém carregando */ });
     return () => { cancelled = true; };
   }, []);
 
   async function toggle() {
-    if (blocked === null || busy) return;
+    if (blocked === null || busy || offline) return;
     setBusy(true);
     try {
       const r = await setDepositOptionBlocked({
@@ -678,14 +689,14 @@ function Option90Control() {
       <div className="option-control-info">
         <h3>Opção R$ 90,00</h3>
         <p className={blocked ? "is-blocked" : "is-active"}>
-          {blocked === null ? "Carregando..." : blocked ? "BLOQUEADO — indisponível no site" : "ATIVO — disponível no site"}
+          {blocked === null ? "Carregando..." : offline ? "ATIVO — banco de dados pausado, sem opção de bloquear" : blocked ? "BLOQUEADO — indisponível no site" : "ATIVO — disponível no site"}
         </p>
       </div>
       <button
         type="button"
         className={`option-control-toggle${blocked ? " is-blocked" : ""}`}
         onClick={toggle}
-        disabled={blocked === null || busy}
+        disabled={blocked === null || busy || offline}
       >
         {busy ? "Salvando..." : blocked ? "ATIVAR" : "BLOQUEAR"}
       </button>

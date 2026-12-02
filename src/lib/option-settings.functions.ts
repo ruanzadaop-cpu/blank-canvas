@@ -20,7 +20,7 @@ async function assertAdmin(token?: string) {
 }
 
 export const getDepositOptionAvailability = createServerFn({ method: "GET" }).handler(
-  async (): Promise<{ option90Blocked: boolean; registrationLocked: boolean }> => {
+  async (): Promise<{ option90Blocked: boolean; registrationLocked: boolean; offline: boolean }> => {
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
     const supabasePublic = createClient<Database>(process.env["SUPABASE_URL"]!, key, {
       auth: { persistSession: false },
@@ -33,16 +33,24 @@ export const getDepositOptionAvailability = createServerFn({ method: "GET" }).ha
         },
       },
     });
-    const { data, error } = await supabasePublic
-      .from("app_settings")
-      .select("key, value")
-      .in("key", [OPTION_90_KEY, REGISTRATION_ACCESS_KEY]);
-    if (error) throw new Error("Falha ao consultar configuração");
-    const values = new Map(data.map((setting) => [setting.key, setting.value]));
-    return {
-      option90Blocked: values.get(OPTION_90_KEY) === "true",
-      registrationLocked: isRegistrationLocked(values.get(REGISTRATION_ACCESS_KEY)),
-    };
+    try {
+      const { data, error } = await supabasePublic
+        .from("app_settings")
+        .select("key, value")
+        .in("key", [OPTION_90_KEY, REGISTRATION_ACCESS_KEY])
+        .abortSignal(AbortSignal.timeout(4000));
+      if (error) throw error;
+      const values = new Map(data.map((setting) => [setting.key, setting.value]));
+      return {
+        option90Blocked: values.get(OPTION_90_KEY) === "true",
+        registrationLocked: isRegistrationLocked(values.get(REGISTRATION_ACCESS_KEY)),
+        offline: false,
+      };
+    } catch (error) {
+      // Banco indisponível: mantém o site aberto com os valores padrão (cadastro liberado).
+      console.error("app settings unavailable", error instanceof Error ? error.message : error);
+      return { option90Blocked: false, registrationLocked: false, offline: true };
+    }
   },
 );
 
