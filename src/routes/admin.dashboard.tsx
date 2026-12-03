@@ -370,7 +370,7 @@ function PendingSection({ review }: { review: "PENDENTE" | "PAGO" }) {
       <div className="depositors-list">
         {items === null && <p className="depositors-note">Carregando...</p>}
         {failed && <p className="depositors-note">Sessão expirada. <button type="button" className="gold" onClick={() => { window.localStorage.removeItem(ADMIN_LOCAL_KEY); window.localStorage.removeItem(ADMIN_TOKEN_KEY); window.location.href = "/admin"; }}>Entrar novamente</button></p>}
-        {offline && !failed && <p className="depositors-note">Banco de dados pausado: os depósitos não ficam salvos aqui. Consulte-os no painel da Iron Pay.</p>}
+        {offline && !failed && <p className="depositors-note">Banco de dados pausado: os depósitos não ficam salvos aqui. Consulte-os no painel da gateway de pagamento.</p>}
         {items && items.length === 0 && !failed && !offline && <p className="depositors-note">{isPending ? "Nenhum pagamento pendente no momento." : "Nenhum pagamento confirmado ainda."}</p>}
         {items?.map((p) => (
           <article key={p.id} className="depositor-card">

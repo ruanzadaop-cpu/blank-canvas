@@ -37,5 +37,5 @@
 - [x] Transformar a bandeira do Brasil em acesso administrativo com verificação no servidor e remover o texto “adm”
 - [x] Validar bloqueio do cadastro, retorno automático do formulário e destino da bandeira nos estados autenticado e anônimo (17 testes; fluxo real móvel/desktop, mesma moeda preservada e acesso final liberado)
 
-- [x] Fazer cadastro, painel ADM e geração de Pix funcionarem com o banco de dados pausado (Iron Pay fixa)
-- [ ] Iron Pay recusa todo Pix desde 30/11 (HTTP 400 "Ocorreu um erro ao processar o pagamento") — aguardando o usuário: resolver com a Iron Pay ou trocar a gateway fixa
+- [x] Fazer cadastro e painel ADM funcionarem com o banco de dados pausado e preparar Pix direto pela gateway fixa
+- [x] Substituir Iron Pay pela SigiloPay como gateway fixa sem banco, conforme escolha do usuário

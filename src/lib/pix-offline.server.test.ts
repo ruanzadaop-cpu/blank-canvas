@@ -5,11 +5,16 @@ import { readOfflineChargeId, runOfflineCheckoutOnce, signOfflineChargeId } from
 beforeAll(() => { process.env["ADMIN_SESSION_SECRET"] = "test-secret-for-offline-pix"; });
 
 describe("Pix without database", () => {
-  it("uses Iron Pay, enabled, when the database is unavailable", () => {
+  it("uses only SigiloPay, enabled, when the database is unavailable", () => {
     const settings = offlineGatewaySettings();
-    expect(settings.active).toBe("ironpay");
-    expect(settings.enabled.ironpay).toBe(true);
+    expect(settings.active).toBe("sigilopay");
+    expect(settings.enabled).toEqual({ amplopay: false, sigilopay: true, cashinpay: false, ironpay: false });
     expect(settings.offline).toBe(true);
+  });
+
+  it("reads back a SigiloPay transaction from a signed charge id", () => {
+    const id = signOfflineChargeId("sigilopay", "sigilo-transaction");
+    expect(readOfflineChargeId(id)).toEqual({ gateway: "sigilopay", transactionId: "sigilo-transaction" });
   });
 
   it("reads back the gateway and transaction from a signed charge id", () => {

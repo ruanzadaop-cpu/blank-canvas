@@ -26,7 +26,7 @@ export function resolveGatewaySettings(rows: { key: string; value: string }[]): 
 }
 
 /** Gateway used when the database is paused or unreachable (owner's choice). */
-export const OFFLINE_GATEWAY: GatewayId = "ironpay";
+export const OFFLINE_GATEWAY: GatewayId = "sigilopay";
 
 export function offlineGatewaySettings(): GatewaySettings {
   return {
