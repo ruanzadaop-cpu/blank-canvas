@@ -8,30 +8,30 @@ export const GATEWAY_KEYS = {
   ironpay: "gateway_ironpay_enabled",
 } as const;
 
-// Iron Pay is the temporary primary default. Explicit database settings still
+// AmploPay is the primary default. Explicit database settings still
 // take precedence so an administrator can intentionally switch gateways.
 export function resolveGatewaySettings(rows: { key: string; value: string }[]): GatewaySettings {
   const map = new Map(rows.map((r) => [r.key, r.value]));
   const stored = map.get(GATEWAY_KEYS.active);
-  const active = stored === "amplopay" || stored === "sigilopay" || stored === "cashinpay" ? stored : "ironpay";
+  const active = stored === "amplopay" || stored === "sigilopay" || stored === "cashinpay" || stored === "ironpay" ? stored : "amplopay";
   return {
     active,
     enabled: {
-      amplopay: map.get(GATEWAY_KEYS.amplopay) === "true",
+      amplopay: map.has(GATEWAY_KEYS.amplopay) ? map.get(GATEWAY_KEYS.amplopay) === "true" : true,
       sigilopay: map.get(GATEWAY_KEYS.sigilopay) === "true",
       cashinpay: map.get(GATEWAY_KEYS.cashinpay) === "true",
-      ironpay: map.has(GATEWAY_KEYS.ironpay) ? map.get(GATEWAY_KEYS.ironpay) === "true" : true,
+      ironpay: map.get(GATEWAY_KEYS.ironpay) === "true",
     },
   };
 }
 
 /** Gateway used when the database is paused or unreachable. */
-export const OFFLINE_GATEWAY: GatewayId = "ironpay";
+export const OFFLINE_GATEWAY: GatewayId = "amplopay";
 
 export function offlineGatewaySettings(): GatewaySettings {
   return {
     active: OFFLINE_GATEWAY,
-    enabled: { amplopay: false, sigilopay: false, cashinpay: false, ironpay: true },
+    enabled: { amplopay: true, sigilopay: false, cashinpay: false, ironpay: false },
     offline: true,
   };
 }

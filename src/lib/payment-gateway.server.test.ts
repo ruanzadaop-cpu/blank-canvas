@@ -1,29 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { gatewayForIdentifier, offlineGatewaySettings, resolveGatewaySettings } from "./payment-gateway.server";
 describe("gateway settings", () => {
-  it("defaults to Iron Pay selected and enabled", () => {
-    expect(resolveGatewaySettings([])).toEqual({ active: "ironpay", enabled: { amplopay: false, sigilopay: false, cashinpay: false, ironpay: true } });
+  it("defaults to AmploPay selected and enabled", () => {
+    expect(resolveGatewaySettings([])).toEqual({ active: "amplopay", enabled: { amplopay: true, sigilopay: false, cashinpay: false, ironpay: false } });
   });
-  it("uses Iron Pay when the database is unavailable", () => {
+  it("uses AmploPay when the database is unavailable", () => {
     expect(offlineGatewaySettings()).toEqual({
-      active: "ironpay",
-      enabled: { amplopay: false, sigilopay: false, cashinpay: false, ironpay: true },
+      active: "amplopay",
+      enabled: { amplopay: true, sigilopay: false, cashinpay: false, ironpay: false },
       offline: true,
     });
   });
-  it("preserves an explicit administrator choice to use AmploPay", () => {
+  it("preserves an explicit administrator choice to use Iron Pay", () => {
     expect(resolveGatewaySettings([
-      { key: "gateway_active", value: "amplopay" },
+      { key: "gateway_active", value: "ironpay" },
       { key: "gateway_amplopay_enabled", value: "true" },
       { key: "gateway_ironpay_enabled", value: "true" },
-    ]).active).toBe("amplopay");
+    ]).active).toBe("ironpay");
   });
-  it("preserves an explicit administrator choice to disable Iron Pay", () => {
-    expect(resolveGatewaySettings([{ key: "gateway_ironpay_enabled", value: "false" }]).enabled.ironpay).toBe(false);
+  it("preserves an explicit administrator choice to disable AmploPay", () => {
+    expect(resolveGatewaySettings([{ key: "gateway_amplopay_enabled", value: "false" }]).enabled.amplopay).toBe(false);
   });
   it("ignores removed Atenas Pay and ParadisePags settings", () => {
     expect(resolveGatewaySettings([{ key: "gateway_active", value: "paradisepags" }, { key: "gateway_paradisepags_enabled", value: "true" }, { key: "gateway_atenaspay_enabled", value: "true" }]))
-      .toEqual({ active: "ironpay", enabled: { amplopay: false, sigilopay: false, cashinpay: false, ironpay: true } });
+      .toEqual({ active: "amplopay", enabled: { amplopay: true, sigilopay: false, cashinpay: false, ironpay: false } });
   });
   it("routes identifiers by prefix", () => {
     expect(gatewayForIdentifier("amplo-x")).toBe("amplopay");
