@@ -11,6 +11,13 @@ describe("gateway settings", () => {
       offline: true,
     });
   });
+  it("switches a saved SigiloPay selection to AmploPay", () => {
+    expect(resolveGatewaySettings([
+      { key: "gateway_active", value: "sigilopay" },
+      { key: "gateway_sigilopay_enabled", value: "true" },
+      { key: "gateway_amplopay_enabled", value: "false" },
+    ])).toMatchObject({ active: "amplopay", enabled: { amplopay: true } });
+  });
   it("preserves an explicit administrator choice to use Iron Pay", () => {
     expect(resolveGatewaySettings([
       { key: "gateway_active", value: "ironpay" },

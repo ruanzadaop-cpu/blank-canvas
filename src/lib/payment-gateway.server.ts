@@ -13,11 +13,11 @@ export const GATEWAY_KEYS = {
 export function resolveGatewaySettings(rows: { key: string; value: string }[]): GatewaySettings {
   const map = new Map(rows.map((r) => [r.key, r.value]));
   const stored = map.get(GATEWAY_KEYS.active);
-  const active = stored === "amplopay" || stored === "sigilopay" || stored === "cashinpay" || stored === "ironpay" ? stored : "amplopay";
+  const active = stored === "sigilopay" ? "amplopay" : stored === "amplopay" || stored === "cashinpay" || stored === "ironpay" ? stored : "amplopay";
   return {
     active,
     enabled: {
-      amplopay: map.has(GATEWAY_KEYS.amplopay) ? map.get(GATEWAY_KEYS.amplopay) === "true" : true,
+      amplopay: stored === "sigilopay" ? true : map.has(GATEWAY_KEYS.amplopay) ? map.get(GATEWAY_KEYS.amplopay) === "true" : true,
       sigilopay: map.get(GATEWAY_KEYS.sigilopay) === "true",
       cashinpay: map.get(GATEWAY_KEYS.cashinpay) === "true",
       ironpay: map.get(GATEWAY_KEYS.ironpay) === "true",
