@@ -1,8 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { useSession } from "@tanstack/react-start/server";
-import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import type { Database } from "@/integrations/supabase/types";
 import { isRegistrationLocked, REGISTRATION_ACCESS_KEY } from "./registration-access";
 
 const OPTION_90_KEY = "option_90_blocked";
