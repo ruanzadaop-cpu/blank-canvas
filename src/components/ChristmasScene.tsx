@@ -318,7 +318,7 @@ export default function ChristmasScene({ showCoin }: ChristmasSceneProps) {
           renderer.render(scene, camera);
         };
         if (prefersReducedMotion) renderer.render(scene, camera);
-        else animate();
+        else animate(performance.now());
       } catch {
         // The page remains fully usable if WebGL or the optional Three.js CDN is unavailable.
         if (renderer) renderer.dispose();
