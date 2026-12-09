@@ -180,6 +180,7 @@ function Index() {
             <div className="bco-coin3d"><div className="bco-coin-spin">
               {[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map((z) => <img key={z} className={`bco-coin bco-layer${Math.abs(z) === 5 ? " is-face" : ""}`} src={coinImage} width={816} height={816} alt="" style={{ transform: `translateZ(${z * 1.1}px)${z < 0 ? " rotateY(180deg)" : ""}` }} />)}
               <span className="bco-coin-sheen" />
+              {christmasThemeEnabled ? <span className="bco-coin-hat" aria-hidden="true" /> : null}
             </div></div>
             <div className="bco-coin-light" />
             {particles.map(([left, top, size, delay], i) => <i key={i} className="bco-spark" style={{ left: `${left}%`, top: `${top}%`, width: size / 2 + 2, height: size / 2 + 2, animationDelay: `${delay * 0.4}s` }} />)}
