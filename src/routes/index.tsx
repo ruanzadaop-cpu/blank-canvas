@@ -40,6 +40,7 @@ function Index() {
   const [submitting, setSubmitting] = useState(false);
   const [adminOpening, setAdminOpening] = useState(false);
   const [accessError, setAccessError] = useState("");
+  const [christmasThemeEnabled, setChristmasThemeEnabled] = useState(false);
   const checkAccess = useServerFn(getDepositOptionAvailability);
   const navigate = useNavigate();
   const initial = useMemo(() => registeredName.trim().charAt(0).toUpperCase() || "R", [registeredName]);
@@ -52,6 +53,7 @@ function Index() {
           if (cancelled) return;
           setOption90Blocked(r.option90Blocked);
           setRegistrationLocked(r.registrationLocked);
+          setChristmasThemeEnabled(r.christmasThemeEnabled);
         })
         .catch(() => { /* mantém o estado atual */ });
     };
@@ -119,7 +121,7 @@ function Index() {
   }
 
   return (
-    <main className="crypto-page">
+    <main className={`crypto-page${christmasThemeEnabled ? " christmas-theme" : ""}`}>
       <div className="crypto-grid" aria-hidden="true" />
       <div className="crypto-aurora" aria-hidden="true" />
       <div className="particles" aria-hidden="true">
@@ -127,6 +129,25 @@ function Index() {
           <i key={index} style={{ left: `${left}%`, top: `${top}%`, width: size, height: size, animationDelay: `${delay}s` }} />
         ))}
       </div>
+
+      {christmasThemeEnabled ? (
+        <div className="christmas-snow" aria-hidden="true">
+          {Array.from({ length: 42 }, (_, index) => (
+            <i
+              key={index}
+              className={index % 8 === 0 ? "is-gold" : ""}
+              style={{
+                left: `${(index * 37 + 11) % 100}%`,
+                width: 3 + (index % 5),
+                height: 3 + (index % 5),
+                animationDelay: `${-((index * 13) % 17)}s`,
+                animationDuration: `${10 + (index % 9)}s`,
+                opacity: 0.35 + ((index * 7) % 6) / 10,
+              }}
+            />
+          ))}
+        </div>
+      ) : null}
 
       {stage === "warp" ? (
         <section className="lx-warp" aria-live="polite">
