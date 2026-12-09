@@ -28,6 +28,7 @@ export default function ChristmasScene({ showCoin }: ChristmasSceneProps) {
     let resizeObserver: ResizeObserver | undefined;
     let pmrem: any;
     let environment: any;
+    let environmentTarget: any;
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mobile = window.matchMedia("(max-width: 700px)").matches;
@@ -50,7 +51,7 @@ export default function ChristmasScene({ showCoin }: ChristmasSceneProps) {
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.18;
-        renderer.shadowMap.enabled = !mobile;
+        renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.domElement.setAttribute("aria-hidden", "true");
         host.appendChild(renderer.domElement);
@@ -88,13 +89,14 @@ export default function ChristmasScene({ showCoin }: ChristmasSceneProps) {
         environment.colorSpace = THREE.SRGBColorSpace;
         environment.needsUpdate = true;
         pmrem = new THREE.PMREMGenerator(renderer);
-        scene.environment = pmrem.fromCubemap(environment).texture;
+        environmentTarget = pmrem.fromCubemap(environment);
+        scene.environment = environmentTarget.texture;
 
         scene.add(new THREE.AmbientLight(0xffe9bd, 1.0));
         const key = new THREE.DirectionalLight(0xffe7ae, 4.2);
         key.position.set(-3.5, 4.5, 5);
         key.castShadow = !mobile;
-        key.shadow.mapSize.set(512, 512);
+        key.shadow.mapSize.set(mobile ? 256 : 512, mobile ? 256 : 512);
         scene.add(key);
         const rim = new THREE.DirectionalLight(0x6eaa7d, 2.0);
         rim.position.set(4, 1.5, -3);
@@ -105,6 +107,15 @@ export default function ChristmasScene({ showCoin }: ChristmasSceneProps) {
         const goldBounce = new THREE.PointLight(0xffc65b, 17, 8, 2);
         goldBounce.position.set(2.5, 2.2, 2);
         scene.add(goldBounce);
+
+        const ground = new THREE.Mesh(
+          new THREE.PlaneGeometry(30, 30),
+          new THREE.MeshStandardMaterial({ color: 0x050a07, roughness: 0.96, metalness: 0.02 }),
+        );
+        ground.rotation.x = -Math.PI / 2;
+        ground.position.set(0, -2.42, -1);
+        ground.receiveShadow = true;
+        scene.add(ground);
 
         const gold = new THREE.MeshStandardMaterial({
           color: 0xd6a63e, metalness: 1, roughness: 0.2, envMapIntensity: 1.65,
@@ -342,6 +353,7 @@ export default function ChristmasScene({ showCoin }: ChristmasSceneProps) {
         renderer.dispose();
         renderer.domElement?.remove();
       }
+      environmentTarget?.dispose?.();
       pmrem?.dispose?.();
       environment?.dispose?.();
     };
