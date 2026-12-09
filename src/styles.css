@@ -1186,3 +1186,55 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-bright); o
   }
   .christmas-snow { display: none; }
 }
+
+
+/* True 3D Christmas scene — Three.js canvas is independent from the HTML controls. */
+.crypto-page.christmas-theme .christmas-3d-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 27%, rgba(195, 145, 55, .12), transparent 38%),
+    radial-gradient(ellipse at 12% 72%, rgba(15, 74, 45, .17), transparent 42%),
+    linear-gradient(180deg, #030705 0%, #07100b 54%, #020403 100%);
+}
+.crypto-page.christmas-theme .christmas-3d-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.crypto-page.christmas-theme .bco-coin-wrap-3d {
+  position: relative;
+  z-index: 2;
+  visibility: hidden;
+  width: min(68vw, 292px);
+  aspect-ratio: 1;
+  margin-top: clamp(18px, 4vw, 28px);
+  pointer-events: none;
+}
+.crypto-page.christmas-theme .christmas-top-art,
+.crypto-page.christmas-theme .christmas-bottom-art,
+.crypto-page.christmas-theme .christmas-snow,
+.crypto-page.christmas-theme > .particles {
+  display: none !important;
+}
+.crypto-page.christmas-theme .bco-signup,
+.crypto-page.christmas-theme .lx-screen,
+.crypto-page.christmas-theme .content-shell {
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 390px) {
+  .crypto-page.christmas-theme .bco-coin-wrap-3d {
+    width: min(66vw, 250px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crypto-page.christmas-theme .christmas-3d-scene canvas {
+    animation: none !important;
+  }
+}
