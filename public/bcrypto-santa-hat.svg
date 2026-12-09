@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 210">
+<defs><linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff514a"/><stop offset=".42" stop-color="#bd0d1d"/><stop offset="1" stop-color="#680611"/></linearGradient><linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#f1eee4"/><stop offset="1" stop-color="#c9c5ba"/></linearGradient><filter id="soft"><feGaussianBlur stdDeviation="3"/></filter></defs>
+<path d="M35 152Q50 70 123 25Q176 -8 242 28Q191 64 194 151Z" fill="url(#cloth)" stroke="#650611" stroke-width="5"/>
+<path d="M123 25Q150 3 181 9Q205 13 242 28Q204 45 191 76Q164 50 123 25Z" fill="#e13b35" opacity=".55"/>
+<path d="M29 143Q102 119 198 137Q223 142 239 160Q224 188 192 184Q110 169 38 189Q13 184 13 164Q13 149 29 143Z" fill="url(#fur)" stroke="#fff" stroke-width="5"/>
+<path d="M23 158Q108 137 219 158" fill="none" stroke="#fff" stroke-width="8" opacity=".75"/>
+<circle cx="243" cy="29" r="25" fill="url(#fur)" stroke="#fff" stroke-width="5"/><circle cx="238" cy="23" r="8" fill="#fff" opacity=".8"/>
+<path d="M52 148Q78 83 128 46" fill="none" stroke="#ffaaa0" stroke-width="5" opacity=".6"/>
+</svg>
