@@ -912,3 +912,245 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-bright); o
   }
   .christmas-snow { display: none; }
 }
+
+
+/* Complete BCRYPTO Christmas composition — all visuals remain opt-in. */
+.crypto-page.christmas-theme {
+  background:
+    radial-gradient(ellipse at 50% 20%, oklch(0.62 0.12 85 / 17%), transparent 38rem),
+    radial-gradient(ellipse at 4% 76%, oklch(0.36 0.13 148 / 16%), transparent 32rem),
+    radial-gradient(ellipse at 98% 78%, oklch(0.38 0.15 24 / 12%), transparent 30rem),
+    linear-gradient(180deg, #030604 0%, #080905 48%, #020403 100%);
+}
+.christmas-top-art,
+.christmas-bottom-art {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.christmas-top-art {
+  top: 0;
+  height: clamp(150px, 23vw, 285px);
+  background-image: url("/bcrypto-christmas-top.svg");
+  transform-origin: top center;
+  animation: christmas-garland-glow 6s ease-in-out infinite;
+}
+.christmas-bottom-art {
+  bottom: 0;
+  height: clamp(190px, 30vw, 370px);
+  background-image: url("/bcrypto-christmas-bottom.svg");
+}
+.crypto-page.christmas-theme .bco-signup {
+  padding-top: max(108px, calc(env(safe-area-inset-top) + 96px));
+  padding-bottom: clamp(190px, 27vw, 270px);
+}
+.crypto-page.christmas-theme .bco-topbar {
+  position: relative;
+  z-index: 3;
+}
+.crypto-page.christmas-theme .bco-mini-brand {
+  position: relative;
+  isolation: isolate;
+  filter: drop-shadow(0 2px 10px #000);
+}
+.crypto-page.christmas-theme .bco-mini-brand::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  width: 34px;
+  height: 25px;
+  top: -14px;
+  left: -12px;
+  background: url("/bcrypto-santa-hat.svg") center / contain no-repeat;
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+.crypto-page.christmas-theme .bco-mini-brand strong {
+  color: #f5d27a;
+  text-shadow: 0 0 14px oklch(0.83 0.15 88 / 45%);
+}
+.crypto-page.christmas-theme .bco-coin-wrap {
+  margin-top: clamp(14px, 3vw, 25px);
+  filter: drop-shadow(0 12px 30px oklch(0 0 0 / 65%));
+}
+.crypto-page.christmas-theme .bco-coin-wrap::after {
+  content: "";
+  position: absolute;
+  z-index: 6;
+  top: -7%;
+  left: -7%;
+  width: 59%;
+  height: 43%;
+  background: url("/bcrypto-santa-hat.svg") center / contain no-repeat;
+  transform: rotate(-23deg);
+  filter: drop-shadow(0 7px 7px oklch(0 0 0 / 55%));
+  pointer-events: none;
+}
+.crypto-page.christmas-theme .bco-coin-halo {
+  background: radial-gradient(circle, oklch(0.88 0.17 91 / 45%), oklch(0.68 0.14 82 / 17%) 44%, transparent 70%);
+  box-shadow: 0 0 46px 12px oklch(0.82 0.16 88 / 22%);
+  animation: christmas-coin-pulse 3.8s ease-in-out infinite;
+}
+.crypto-page.christmas-theme .bco-coin {
+  filter: drop-shadow(0 16px 32px #000) drop-shadow(0 0 28px oklch(0.86 0.16 89 / 52%));
+}
+.crypto-page.christmas-theme .bco-title {
+  color: transparent;
+  background-image: linear-gradient(180deg, #fff6c7 0%, #f6d26e 30%, #bd7c1d 58%, #ffe79a 78%, #9a5b13 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 4px 2px #170e03) drop-shadow(0 0 20px oklch(0.84 0.16 89 / 42%));
+  letter-spacing: .12em;
+  position: relative;
+  z-index: 2;
+}
+.crypto-page.christmas-theme .bco-sub {
+  color: #eee7d8;
+  text-shadow: 0 2px 12px #000;
+  position: relative;
+  z-index: 2;
+}
+.crypto-page.christmas-theme .bco-card {
+  z-index: 2;
+  border: 1px solid #d9aa48;
+  background: linear-gradient(155deg, oklch(0.08 0.012 80 / 94%), oklch(0.025 0.005 80 / 97%));
+  box-shadow: 0 0 0 1px oklch(0.94 0.16 92 / 18%), 0 22px 70px #000, inset 0 1px oklch(0.98 0.14 92 / 18%), 0 0 34px oklch(0.78 0.14 86 / 18%);
+  backdrop-filter: blur(14px);
+}
+.crypto-page.christmas-theme .bco-card-label {
+  color: #f3ca68;
+  text-shadow: 0 0 12px oklch(0.83 0.16 88 / 40%);
+}
+.crypto-page.christmas-theme .bco-field {
+  border: 1px solid #c99a3c;
+  background: linear-gradient(110deg, #080806, #100e08);
+  box-shadow: inset 0 0 20px oklch(0.82 0.14 86 / 8%), 0 0 14px oklch(0.82 0.14 86 / 8%);
+}
+.crypto-page.christmas-theme .bco-field > svg {
+  color: #f3c65a;
+  filter: drop-shadow(0 0 5px oklch(0.84 0.16 88 / 45%));
+}
+.crypto-page.christmas-theme .bco-field:focus-within {
+  border-color: #ffe69b;
+  box-shadow: 0 0 0 3px oklch(0.82 0.15 88 / 18%), 0 0 22px oklch(0.82 0.15 88 / 20%);
+}
+.crypto-page.christmas-theme .bco-button {
+  color: #160e02;
+  background: linear-gradient(110deg, #fff0a9 0%, #e8b73e 24%, #ffe28a 47%, #bf811e 70%, #f8d56c 100%);
+  box-shadow: inset 0 2px 0 #fff8d6, inset 0 -3px 0 #986018, 0 9px 30px oklch(0.77 0.16 86 / 38%), 0 0 22px oklch(0.87 0.17 89 / 25%);
+}
+.crypto-page.christmas-theme .bco-button::after {
+  background: linear-gradient(110deg, transparent 18%, #fff9d5 48%, transparent 76%);
+  animation: christmas-gold-sweep 3.4s ease-in-out infinite;
+}
+.crypto-page.christmas-theme .bco-trust {
+  color: #e7dfcf;
+}
+.crypto-page.christmas-theme .bco-trust svg {
+  color: #edbd4f;
+  filter: drop-shadow(0 0 5px oklch(0.82 0.15 87 / 42%));
+}
+.crypto-page.christmas-theme .bco-floor {
+  opacity: .55;
+}
+.crypto-page.christmas-theme .lx-screen {
+  padding-top: clamp(145px, 22vw, 230px);
+  padding-bottom: clamp(220px, 30vw, 350px);
+}
+.crypto-page.christmas-theme .lx-bonus-title {
+  color: #f6d77e;
+  text-shadow: 0 0 16px oklch(0.84 0.15 88 / 45%), 0 4px 24px #000;
+}
+.crypto-page.christmas-theme .lx-meter {
+  border-color: oklch(0.84 0.15 88 / 42%);
+  box-shadow: 0 0 26px oklch(0.78 0.15 88 / 12%);
+}
+.crypto-page.christmas-theme .lx-meter-bar i {
+  background: linear-gradient(90deg, #9c6818, #ffe18a, #c48b28);
+  box-shadow: 0 0 16px oklch(0.85 0.16 89 / 62%);
+}
+.crypto-page.christmas-theme .lx-button {
+  background: linear-gradient(110deg, #fff0a9, #e8b73e 28%, #ffe28a 52%, #b8781b 78%, #f8d56c);
+  color: #160e02;
+  box-shadow: inset 0 2px #fff8d6, inset 0 -3px #986018, 0 10px 32px oklch(0.77 0.16 86 / 36%);
+}
+.crypto-page.christmas-theme .content-shell {
+  position: relative;
+  z-index: 2;
+  padding-top: clamp(145px, 20vw, 215px);
+  padding-bottom: clamp(220px, 30vw, 360px);
+}
+.crypto-page.christmas-theme .profile-pill,
+.crypto-page.christmas-theme .promise-card,
+.crypto-page.christmas-theme .deposit-section,
+.crypto-page.christmas-theme .reviews-section,
+.crypto-page.christmas-theme .security-card,
+.crypto-page.christmas-theme .deposit-option,
+.crypto-page.christmas-theme .review-card {
+  border-color: oklch(0.82 0.15 88 / 42%);
+  box-shadow: 0 0 24px oklch(0.77 0.14 88 / 10%);
+}
+.crypto-page.christmas-theme .promise-card,
+.crypto-page.christmas-theme .security-card,
+.crypto-page.christmas-theme .review-card {
+  background: linear-gradient(150deg, oklch(0.09 0.012 80 / 95%), oklch(0.025 0.005 80 / 96%));
+}
+.crypto-page.christmas-theme .deposit-option.featured {
+  border-color: #f0ca6b;
+  background: linear-gradient(120deg, #211607, #0b0a06 55%, #2a1b08);
+  box-shadow: 0 0 24px oklch(0.8 0.15 88 / 18%), inset 0 1px oklch(0.98 0.14 92 / 12%);
+}
+.crypto-page.christmas-theme .adm-trigger {
+  position: relative;
+  z-index: 3;
+}
+.christmas-snow {
+  z-index: 7;
+}
+.christmas-snow i {
+  box-shadow: 0 0 8px oklch(0.97 0.03 90 / 65%);
+}
+.christmas-snow i.is-distant {
+  opacity: .38;
+  filter: blur(1.5px);
+}
+@keyframes christmas-coin-pulse {
+  0%, 100% { opacity: .76; transform: scale(.97); }
+  50% { opacity: 1; transform: scale(1.055); }
+}
+@keyframes christmas-garland-glow {
+  0%, 100% { filter: brightness(.94) saturate(1.05); }
+  50% { filter: brightness(1.15) saturate(1.16); }
+}
+@keyframes christmas-gold-sweep {
+  0%, 58%, 100% { transform: translateX(-120%); opacity: .2; }
+  72% { opacity: .9; }
+  90% { transform: translateX(120%); opacity: 0; }
+}
+@media (min-width: 700px) {
+  .christmas-top-art { height: 260px; }
+  .christmas-bottom-art { height: 340px; }
+  .crypto-page.christmas-theme .bco-signup { padding-top: 150px; }
+  .crypto-page.christmas-theme .bco-coin-wrap { width: min(36vw, 310px); }
+}
+@media (max-width: 390px) {
+  .crypto-page.christmas-theme .bco-signup {
+    padding-top: max(96px, calc(env(safe-area-inset-top) + 88px));
+    padding-bottom: 190px;
+  }
+  .crypto-page.christmas-theme .bco-coin-wrap { width: min(59vw, 218px); }
+  .crypto-page.christmas-theme .bco-card { padding-inline: 15px; }
+  .christmas-top-art { height: 145px; }
+  .christmas-bottom-art { height: 205px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-top-art,
+  .crypto-page.christmas-theme .bco-coin-halo,
+  .crypto-page.christmas-theme .bco-button::after {
+    animation: none !important;
+  }
+}
