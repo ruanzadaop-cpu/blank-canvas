@@ -6,12 +6,15 @@ const THREE_MODULE_URL = "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three
 
 export default function ChristmasScene({ showCoin }: ChristmasSceneProps) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const showCoinRef = useRef(showCoin);
+  showCoinRef.current = showCoin;
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
     let disposed = false;
     let frame = 0;
+    let lastFrameAt = 0;
     let renderer: any;
     let scene: any;
     let camera: any;
@@ -284,11 +287,14 @@ export default function ChristmasScene({ showCoin }: ChristmasSceneProps) {
         resizeObserver.observe(host);
 
         const clock = new THREE.Clock();
-        const animate = () => {
+        const animate = (now: number) => {
           if (disposed) return;
           frame = window.requestAnimationFrame(animate);
+          const frameInterval = mobile ? 1000 / 30 : 1000 / 45;
+          if (now - lastFrameAt < frameInterval) return;
+          lastFrameAt = now;
           const elapsed = clock.getElapsedTime();
-          if (coinGroup && showCoin && !prefersReducedMotion) {
+          if (coinGroup && showCoinRef.current && !prefersReducedMotion) {
             coinGroup.rotation.y = elapsed * 0.19;
             coinGroup.rotation.x = Math.sin(elapsed * 0.32) * 0.045;
             coinGroup.position.y = 1.02 + Math.sin(elapsed * 0.8) * 0.045;
@@ -331,7 +337,7 @@ export default function ChristmasScene({ showCoin }: ChristmasSceneProps) {
       pmrem?.dispose?.();
       environment?.dispose?.();
     };
-  }, [showCoin]);
+  }, []);
 
   return <div ref={hostRef} className="christmas-3d-scene" aria-hidden="true" />;
 }
