@@ -124,6 +124,12 @@ function Index() {
     <main className={`crypto-page${christmasThemeEnabled ? " christmas-theme" : ""}`}>
       <div className="crypto-grid" aria-hidden="true" />
       <div className="crypto-aurora" aria-hidden="true" />
+      {christmasThemeEnabled ? (
+        <>
+          <div className="christmas-top-art" aria-hidden="true" />
+          <div className="christmas-bottom-art" aria-hidden="true" />
+        </>
+      ) : null}
       <div className="particles" aria-hidden="true">
         {particles.map(([left, top, size, delay], index) => (
           <i key={index} style={{ left: `${left}%`, top: `${top}%`, width: size, height: size, animationDelay: `${delay}s` }} />
@@ -132,16 +138,17 @@ function Index() {
 
       {christmasThemeEnabled ? (
         <div className="christmas-snow" aria-hidden="true">
-          {Array.from({ length: 42 }, (_, index) => (
+          {Array.from({ length: 58 }, (_, index) => (
             <i
               key={index}
-              className={index % 8 === 0 ? "is-gold" : ""}
+              className={index % 9 === 0 ? "is-gold" : index % 4 === 0 ? "is-distant" : ""}
               style={{
                 left: `${(index * 37 + 11) % 100}%`,
                 width: 3 + (index % 5),
                 height: 3 + (index % 5),
                 animationDelay: `${-((index * 13) % 17)}s`,
-                animationDuration: `${10 + (index % 9)}s`,
+                animationDuration: `${9 + (index % 13)}s`,
+                filter: index % 4 === 0 ? "blur(1.2px)" : "none",
                 opacity: 0.35 + ((index * 7) % 6) / 10,
               }}
             />
