@@ -27,7 +27,7 @@ import { ADMIN_LOCAL_KEY, ADMIN_TOKEN_KEY, logoutAdmin, verifyAdminAccess } from
 import { adminDepositors, adminFinancialData, adminReferrals, adminTransactions } from "../lib/admin-content";
 import { depositOptions } from "../lib/crypto-content";
 import { deleteAllPendingRecords, listPendingRecords, processPendingRecord, type PendingRecord } from "../lib/admin-pending.functions";
-import { getDepositOptionAvailability, setDepositOptionBlocked, setRegistrationAccess } from "../lib/option-settings.functions";
+import { getDepositOptionAvailability, setDepositOptionBlocked, setRegistrationAccess, setChristmasThemeEnabled } from "../lib/option-settings.functions";
 import { getGatewaySettings, updateGatewaySettings } from "../lib/gateway-settings.functions";
 import {
   applyTrade,
@@ -538,6 +538,7 @@ function ProfileScreen({ onLogout }: { onLogout: () => Promise<void> }) {
       <ScreenTitle eyebrow="CONTA ADMINISTRATIVA" title="Perfil" />
       <div className="profile-admin-card"><div className="profile-admin-avatar">R</div><h2>Ruan</h2><p>Administrador principal</p><span><ShieldCheck /> Acesso verificado</span></div>
       <div className="profile-options"><button type="button"><User /> Dados do perfil <ChevronRight /></button><button type="button"><ShieldCheck /> Segurança <ChevronRight /></button></div>
+      <ChristmasThemeControl />
       <RegistrationAccessControl />
       <Option90Control />
       <GatewaysControl />
@@ -599,6 +600,62 @@ function GatewaysControl() {
         );
       })}
     </>
+  );
+}
+
+function ChristmasThemeControl() {
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [offline, setOffline] = useState(false);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    getDepositOptionAvailability()
+      .then((settings) => {
+        if (!cancelled) {
+          setEnabled(settings.christmasThemeEnabled);
+          setOffline(settings.offline);
+        }
+      })
+      .catch(() => { if (!cancelled) setError(true); });
+    return () => { cancelled = true; };
+  }, []);
+
+  async function toggle() {
+    if (enabled === null || busy || offline) return;
+    setBusy(true);
+    setError(false);
+    try {
+      const result = await setChristmasThemeEnabled({
+        data: { enabled: !enabled, token: window.localStorage.getItem(ADMIN_TOKEN_KEY) ?? undefined },
+      });
+      setEnabled(result.christmasThemeEnabled);
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="option-control-card christmas-admin-control">
+      <div className="option-control-info">
+        <h3>🎄 Tema especial de Natal</h3>
+        <p className={enabled ? "is-active" : "is-blocked"}>
+          {enabled === null ? "Carregando..." : offline ? "INDISPONÍVEL — banco de dados pausado" : enabled ? "ATIVADO — decoração natalina visível no site" : "DESATIVADO — tema original"}
+        </p>
+        {error ? <p className="access-control-error" role="alert">Não foi possível salvar. Verifique sua sessão.</p> : null}
+      </div>
+      <button
+        type="button"
+        className={`option-control-toggle${enabled ? " is-blocked" : ""}`}
+        onClick={toggle}
+        disabled={enabled === null || busy || offline}
+      >
+        {busy ? "Salvando..." : enabled ? "DESATIVAR" : "ATIVAR"}
+      </button>
+    </div>
   );
 }
 
