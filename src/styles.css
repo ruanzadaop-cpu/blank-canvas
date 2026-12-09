@@ -789,3 +789,126 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-bright); o
 @media (prefers-reduced-motion: reduce) { .bco-locked-message { animation: none; } }
 .access-control-error { margin: 8px 0 0; color: oklch(0.72 0.16 30); font-size: 12px; }
 @media (max-width: 480px) { .registration-access-card { align-items: stretch; flex-direction: column; } .registration-access-card .option-control-toggle { width: 100%; } }
+
+
+/* BCRYPTO — optional premium Christmas edition (visual layer only). */
+.crypto-page.christmas-theme {
+  --gold: oklch(0.86 0.16 88);
+  --gold-bright: oklch(0.94 0.16 96);
+  --gold-deep: oklch(0.58 0.15 82);
+  background:
+    radial-gradient(ellipse at 50% 18%, oklch(0.72 0.13 88 / 13%), transparent 38rem),
+    radial-gradient(ellipse at 5% 78%, oklch(0.48 0.12 151 / 13%), transparent 30rem),
+    radial-gradient(ellipse at 95% 65%, oklch(0.42 0.13 25 / 9%), transparent 28rem),
+    linear-gradient(145deg, oklch(0.018 0.008 78), oklch(0.055 0.025 82) 52%, oklch(0.018 0.01 80));
+}
+.crypto-page.christmas-theme .crypto-aurora {
+  background:
+    radial-gradient(ellipse at 50% 8%, oklch(0.83 0.16 91 / 15%), transparent 34%),
+    radial-gradient(ellipse at 88% 55%, oklch(0.52 0.14 150 / 10%), transparent 34%),
+    linear-gradient(90deg, transparent, oklch(0.74 0.15 88 / 7%), transparent);
+}
+.crypto-page.christmas-theme .bco-title,
+.crypto-page.christmas-theme .lx-bonus-title {
+  text-shadow: 0 0 12px oklch(0.85 0.16 90 / 45%), 0 0 34px oklch(0.72 0.14 88 / 22%);
+}
+.crypto-page.christmas-theme .bco-button,
+.crypto-page.christmas-theme .lx-button,
+.crypto-page.christmas-theme .gold-button {
+  background-image: linear-gradient(112deg, oklch(0.97 0.12 98), oklch(0.87 0.17 91) 38%, oklch(0.72 0.15 78) 68%, oklch(0.91 0.15 94));
+  box-shadow: 0 0 0 1px oklch(0.94 0.16 95 / 25%), 0 9px 28px oklch(0.72 0.15 85 / 23%), inset 0 1px oklch(1 0 0 / 55%);
+  position: relative;
+  overflow: hidden;
+}
+.crypto-page.christmas-theme .bco-button::after,
+.crypto-page.christmas-theme .lx-button::after,
+.crypto-page.christmas-theme .gold-button::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -35%;
+  width: 28%;
+  transform: skewX(-22deg);
+  background: linear-gradient(90deg, transparent, oklch(1 0 0 / 42%), transparent);
+  animation: christmas-button-shine 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.crypto-page.christmas-theme .bco-card,
+.crypto-page.christmas-theme .signup-card,
+.crypto-page.christmas-theme .promise-card,
+.crypto-page.christmas-theme .security-card {
+  border-color: oklch(0.82 0.16 88 / 48%);
+  box-shadow: inset 0 1px oklch(0.96 0.14 96 / 12%), 0 18px 55px oklch(0 0 0 / 45%), 0 0 32px oklch(0.75 0.14 88 / 10%);
+}
+.crypto-page.christmas-theme .bco-field,
+.crypto-page.christmas-theme .signup-card input {
+  border-color: oklch(0.82 0.16 88 / 58%);
+  box-shadow: inset 0 0 18px oklch(0.75 0.13 88 / 5%);
+}
+.crypto-page.christmas-theme .lx-meter-bar i {
+  filter: drop-shadow(0 0 8px oklch(0.86 0.16 90 / 75%));
+}
+.crypto-page.christmas-theme .bco-coin-halo {
+  box-shadow: 0 0 34px 9px oklch(0.82 0.16 88 / 22%), 0 0 85px oklch(0.72 0.14 88 / 18%);
+}
+.christmas-snow {
+  position: fixed;
+  z-index: 8;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.christmas-snow i {
+  position: absolute;
+  top: -18px;
+  display: block;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0, oklch(0.96 0.02 90) 48%, oklch(0.78 0.03 90 / 55%) 100%);
+  box-shadow: 0 0 7px oklch(0.94 0.03 90 / 55%);
+  animation: christmas-snow-fall linear infinite;
+  will-change: transform;
+}
+.christmas-snow i.is-gold {
+  background: radial-gradient(circle, oklch(0.98 0.13 96), oklch(0.78 0.15 86));
+  box-shadow: 0 0 9px oklch(0.84 0.16 88 / 75%);
+}
+.crypto-page.christmas-theme::after {
+  content: "";
+  position: fixed;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, oklch(0.72 0.15 150 / 55%), oklch(0.9 0.16 90 / 75%), oklch(0.55 0.15 25 / 48%), transparent);
+  box-shadow: 0 0 18px oklch(0.78 0.15 88 / 35%);
+}
+@keyframes christmas-snow-fall {
+  0% { transform: translate3d(0, -4vh, 0); }
+  50% { transform: translate3d(24px, 52vh, 0); }
+  100% { transform: translate3d(-15px, 108vh, 0); }
+}
+@keyframes christmas-button-shine {
+  0%, 65%, 100% { left: -35%; opacity: 0; }
+  72% { opacity: .85; }
+  88% { left: 125%; opacity: 0; }
+}
+.christmas-admin-control {
+  margin-top: 17px;
+  border-color: oklch(0.78 0.15 88 / 36%);
+  background: linear-gradient(135deg, oklch(0.12 0.035 145 / 42%), oklch(0.07 0.018 82));
+}
+.christmas-admin-control h3 { color: oklch(0.91 0.14 94); }
+@media (max-width: 480px) {
+  .christmas-snow i { box-shadow: 0 0 4px oklch(0.94 0.03 90 / 38%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-snow i,
+  .crypto-page.christmas-theme .bco-button::after,
+  .crypto-page.christmas-theme .lx-button::after,
+  .crypto-page.christmas-theme .gold-button::after {
+    animation: none !important;
+  }
+  .christmas-snow { display: none; }
+}
