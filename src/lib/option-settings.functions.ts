@@ -22,20 +22,12 @@ async function assertAdmin(token?: string) {
 
 export const getDepositOptionAvailability = createServerFn({ method: "GET" }).handler(
   async (): Promise<{ option90Blocked: boolean; registrationLocked: boolean; christmasThemeEnabled: boolean; offline: boolean }> => {
-    const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
-    const supabasePublic = createClient<Database>(process.env["SUPABASE_URL"]!, key, {
-      auth: { persistSession: false },
-      global: {
-        fetch: (input, init) => {
-          const h = new Headers(init?.headers);
-          if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
-          h.set("apikey", key);
-          return fetch(input, { ...init, headers: h });
-        },
-      },
-    });
     try {
-      const { data, error } = await supabasePublic
+      // Read through the server-only service client so the public app can
+      // receive this non-sensitive boolean even when app_settings has RLS
+      // policies that prevent anonymous/publishable-key SELECT access.
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data, error } = await supabaseAdmin
         .from("app_settings")
         .select("key, value")
         .in("key", [OPTION_90_KEY, REGISTRATION_ACCESS_KEY, CHRISTMAS_THEME_KEY])
@@ -49,7 +41,6 @@ export const getDepositOptionAvailability = createServerFn({ method: "GET" }).ha
         offline: false,
       };
     } catch (error) {
-      // Banco indisponível: mantém o site aberto com os valores padrão (cadastro liberado).
       console.error("app settings unavailable", error instanceof Error ? error.message : error);
       return { option90Blocked: false, registrationLocked: false, christmasThemeEnabled: false, offline: true };
     }
