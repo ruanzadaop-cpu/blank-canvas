@@ -7,7 +7,12 @@ const THREE_MODULE_URL = "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three
 export default function ChristmasScene({ showCoin }: ChristmasSceneProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const showCoinRef = useRef(showCoin);
+  const coinGroupRef = useRef<any>(null);
   showCoinRef.current = showCoin;
+
+  useEffect(() => {
+    if (coinGroupRef.current) coinGroupRef.current.visible = showCoin;
+  }, [showCoin]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -245,6 +250,8 @@ export default function ChristmasScene({ showCoin }: ChristmasSceneProps) {
         pom.castShadow = true;
         hat.add(pom);
         coinGroup.add(hat);
+        coinGroup.visible = showCoinRef.current;
+        coinGroupRef.current = coinGroup;
         scene.add(coinGroup);
 
         // A few metallic baubles float at the edge of the composition, not over the form.
@@ -323,6 +330,7 @@ export default function ChristmasScene({ showCoin }: ChristmasSceneProps) {
       disposed = true;
       window.cancelAnimationFrame(frame);
       resizeObserver?.disconnect();
+      coinGroupRef.current = null;
       if (scene) {
         scene.traverse((object: any) => {
           object.geometry?.dispose?.();
