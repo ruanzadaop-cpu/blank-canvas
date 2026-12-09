@@ -1,13 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, Check, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { depositOptions, securityItems, testimonials } from "../lib/crypto-content";
 import { PixCheckout } from "../components/PixCheckout";
 import { ADMIN_TOKEN_KEY, verifyAdminAccess } from "../lib/admin-auth.functions";
 import { getDepositOptionAvailability } from "../lib/option-settings.functions";
 import { playUiSound } from "../lib/ui-sounds";
-import coinImage from "../assets/bcrypto-coin.png";
+const ChristmasScene = lazy(() => import("../components/ChristmasScene"));
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -125,36 +125,15 @@ function Index() {
       <div className="crypto-grid" aria-hidden="true" />
       <div className="crypto-aurora" aria-hidden="true" />
       {christmasThemeEnabled ? (
-        <>
-          <div className="christmas-top-art" aria-hidden="true" />
-          <div className="christmas-bottom-art" aria-hidden="true" />
-        </>
+        <Suspense fallback={null}>
+          <ChristmasScene showCoin={stage === "signup" || stage === "leaving"} />
+        </Suspense>
       ) : null}
       <div className="particles" aria-hidden="true">
         {particles.map(([left, top, size, delay], index) => (
           <i key={index} style={{ left: `${left}%`, top: `${top}%`, width: size, height: size, animationDelay: `${delay}s` }} />
         ))}
       </div>
-
-      {christmasThemeEnabled ? (
-        <div className="christmas-snow" aria-hidden="true">
-          {Array.from({ length: 58 }, (_, index) => (
-            <i
-              key={index}
-              className={index % 9 === 0 ? "is-gold" : index % 4 === 0 ? "is-distant" : ""}
-              style={{
-                left: `${(index * 37 + 11) % 100}%`,
-                width: 3 + (index % 5),
-                height: 3 + (index % 5),
-                animationDelay: `${-((index * 13) % 17)}s`,
-                animationDuration: `${9 + (index % 13)}s`,
-                filter: index % 4 === 0 ? "blur(1.2px)" : "none",
-                opacity: 0.35 + ((index * 7) % 6) / 10,
-              }}
-            />
-          ))}
-        </div>
-      ) : null}
 
       {stage === "warp" ? (
         <section className="lx-warp" aria-live="polite">
@@ -175,16 +154,7 @@ function Index() {
               <svg viewBox="0 0 28 20" role="img" aria-label="Bandeira do Brasil"><rect width="28" height="20" rx="3" fill="#009b3a" /><path d="M14 2.5 25.5 10 14 17.5 2.5 10z" fill="#fedf00" /><circle cx="14" cy="10" r="4.4" fill="#002776" /><path d="M9.8 9.2c2.8-.6 5.8-.2 8.3 1.1" stroke="#fff" strokeWidth=".8" fill="none" /></svg>
             </button>
           </div>
-          <div className="bco-coin-wrap" aria-hidden="true">
-            <div className="bco-coin-halo" />
-            <div className="bco-coin3d"><div className="bco-coin-spin">
-              {[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map((z) => <img key={z} className={`bco-coin bco-layer${Math.abs(z) === 5 ? " is-face" : ""}`} src={coinImage} width={816} height={816} alt="" style={{ transform: `translateZ(${z * 1.1}px)${z < 0 ? " rotateY(180deg)" : ""}` }} />)}
-              <span className="bco-coin-sheen" />
-              {christmasThemeEnabled ? <span className="bco-coin-hat" aria-hidden="true" /> : null}
-            </div></div>
-            <div className="bco-coin-light" />
-            {particles.map(([left, top, size, delay], i) => <i key={i} className="bco-spark" style={{ left: `${left}%`, top: `${top}%`, width: size / 2 + 2, height: size / 2 + 2, animationDelay: `${delay * 0.4}s` }} />)}
-          </div>
+          <div className={`bco-coin-wrap bco-coin-wrap-3d${christmasThemeEnabled ? " is-3d" : ""}`} aria-hidden="true" />
           <h1 id="signup-title" className="bco-title">BCRYPTO</h1>
           {registrationLocked ? (
             <p className="bco-locked-message" role="status">Acesso trancado</p>
