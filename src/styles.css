@@ -1188,53 +1188,241 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-bright); o
 }
 
 
-/* True 3D Christmas scene — Three.js canvas is independent from the HTML controls. */
-.crypto-page.christmas-theme .christmas-3d-scene {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  pointer-events: none;
+
+/* BCRYPTO — refined illustrated Christmas direction */
+.crypto-page.christmas-theme {
   background:
-    radial-gradient(ellipse at 50% 27%, rgba(195, 145, 55, .12), transparent 38%),
-    radial-gradient(ellipse at 12% 72%, rgba(15, 74, 45, .17), transparent 42%),
-    linear-gradient(180deg, #030705 0%, #07100b 54%, #020403 100%);
+    radial-gradient(ellipse at 50% 22%, rgba(30, 83, 56, .22), transparent 42%),
+    radial-gradient(ellipse at 92% 70%, rgba(104, 25, 37, .16), transparent 38%),
+    linear-gradient(160deg, #050907 0%, #09130e 48%, #080908 100%);
+  --bco-gold: #d9bb78;
+  --bco-gold-hi: #f3dfad;
 }
-.crypto-page.christmas-theme .christmas-3d-scene canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.crypto-page.christmas-theme .bco-coin-wrap-3d {
-  position: relative;
-  z-index: 2;
-  visibility: hidden;
-  width: min(68vw, 292px);
-  aspect-ratio: 1;
-  margin-top: clamp(18px, 4vw, 28px);
+.crypto-page.christmas-theme::before {
+  content: "";
+  position: fixed;
+  inset: -10% 0 0;
+  z-index: 0;
   pointer-events: none;
+  opacity: .5;
+  background-image:
+    radial-gradient(2px 2px at 12% 18%, rgba(255,255,255,.72) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 72% 8%, rgba(255,255,255,.62) 50%, transparent 100%),
+    radial-gradient(2px 2px at 88% 43%, rgba(240,220,177,.72) 50%, transparent 100%),
+    radial-gradient(1px 1px at 38% 64%, rgba(255,255,255,.65) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 58% 87%, rgba(255,255,255,.55) 50%, transparent 100%);
+  background-size: 230px 270px, 310px 360px, 280px 320px, 360px 420px, 260px 310px;
+  animation: xmas-snow-drift 24s linear infinite;
 }
-.crypto-page.christmas-theme .christmas-top-art,
-.crypto-page.christmas-theme .christmas-bottom-art,
-.crypto-page.christmas-theme .christmas-snow,
-.crypto-page.christmas-theme > .particles {
-  display: none !important;
+@keyframes xmas-snow-drift { to { background-position: 45px 280px, -60px 360px, 80px 320px, -45px 420px, 35px 310px; } }
+.crypto-page.christmas-theme .bco-signup {
+  max-width: 520px;
+  padding: max(14px, env(safe-area-inset-top)) 20px 44px;
+  overflow: visible;
 }
-.crypto-page.christmas-theme .bco-signup,
-.crypto-page.christmas-theme .lx-screen,
-.crypto-page.christmas-theme .content-shell {
+.crypto-page.christmas-theme .bco-topbar { z-index: 6; }
+.crypto-page.christmas-theme .bco-mini-brand::after { display: none; }
+.crypto-page.christmas-theme .bco-mini-brand strong {
+  color: #f1dca9;
+  text-shadow: 0 2px 12px rgba(0,0,0,.8);
+}
+.crypto-page.christmas-theme .bco-flag {
+  border-color: rgba(217,187,120,.45);
+  background: rgba(5,12,8,.72);
+  box-shadow: 0 6px 18px rgba(0,0,0,.25);
+}
+.xmas-garland {
   position: relative;
-  z-index: 2;
+  width: calc(100% + 28px);
+  height: 24px;
+  margin: 10px -14px 0;
+  border-top: 2px solid rgba(27,75,48,.9);
+  border-radius: 50% 50% 0 0 / 70% 70% 0 0;
+  background:
+    radial-gradient(circle at 8% 12px, #e9c77c 0 3px, rgba(233,199,124,.2) 4px, transparent 10px),
+    radial-gradient(circle at 28% 7px, #9b2833 0 3px, rgba(155,40,51,.2) 4px, transparent 10px),
+    radial-gradient(circle at 50% 5px, #e9c77c 0 3px, rgba(233,199,124,.2) 4px, transparent 10px),
+    radial-gradient(circle at 72% 7px, #9b2833 0 3px, rgba(155,40,51,.2) 4px, transparent 10px),
+    radial-gradient(circle at 92% 12px, #e9c77c 0 3px, rgba(233,199,124,.2) 4px, transparent 10px);
+  filter: drop-shadow(0 3px 7px rgba(0,0,0,.4));
+}
+.xmas-garland::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0 8px;
+  background: repeating-linear-gradient(112deg, transparent 0 8px, rgba(22,72,43,.92) 9px 11px, transparent 12px 18px);
+  opacity: .8;
+}
+.xmas-garland::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 8% 12px, #fff0b7 0 1px, transparent 4px), radial-gradient(circle at 50% 5px, #fff0b7 0 1px, transparent 4px), radial-gradient(circle at 92% 12px, #fff0b7 0 1px, transparent 4px);
+  animation: xmas-lights-glow 3.6s ease-in-out infinite alternate;
+}
+@keyframes xmas-lights-glow { from { opacity: .48; } to { opacity: 1; } }
+.xmas-welcome {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  min-height: 166px;
+  margin: 8px 0 0;
+  display: grid;
+  grid-template-columns: minmax(112px, 154px) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.xmas-santa {
+  position: relative;
+  width: 100%;
+  align-self: end;
+  animation: santa-arrive .85s cubic-bezier(.2,.8,.2,1) both, santa-breathe 5.8s 1s ease-in-out infinite;
+}
+.xmas-santa-art { position: relative; z-index: 1; display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 12px 16px rgba(0,0,0,.38)); }
+.xmas-santa-glow {
+  position: absolute;
+  z-index: 0;
+  left: 15%; right: 15%; bottom: 2%;
+  height: 22%;
+  border-radius: 50%;
+  background: rgba(198,151,73,.18);
+  filter: blur(18px);
+}
+.xmas-wave-arm {
+  transform-box: view-box;
+  transform-origin: 160px 174px;
+  animation: santa-wave 2.8s .65s cubic-bezier(.42,0,.2,1) 1 both;
+}
+@keyframes santa-wave {
+  0%, 100% { transform: rotate(0); }
+  10%, 30%, 50% { transform: rotate(-17deg); }
+  20%, 40%, 60% { transform: rotate(8deg); }
+  72% { transform: rotate(-5deg); }
+  84% { transform: rotate(0); }
+}
+@keyframes santa-arrive { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes santa-breathe { 0%,100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+.xmas-dialog {
+  position: relative;
+  align-self: center;
+  min-width: 0;
+  padding: 13px 14px 14px;
+  border: 1px solid rgba(219,190,128,.58);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(18,27,21,.97), rgba(8,12,10,.96));
+  box-shadow: 0 12px 28px rgba(0,0,0,.3), inset 0 1px rgba(255,255,255,.045);
+  animation: santa-dialog-in .65s .3s cubic-bezier(.2,.8,.2,1) both;
+}
+.xmas-dialog-tail {
+  position: absolute;
+  left: -7px;
+  top: 42%;
+  width: 13px;
+  height: 13px;
+  border-left: 1px solid rgba(219,190,128,.58);
+  border-bottom: 1px solid rgba(219,190,128,.58);
+  background: #111a14;
+  transform: rotate(45deg);
+}
+.xmas-dialog-kicker {
+  display: block;
+  margin-bottom: 7px;
+  color: #d9bb78;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.xmas-dialog p {
+  position: relative;
+  margin: 0;
+  min-height: 74px;
+  color: #f6f1e6;
+  font: 500 11px/1.55 "Manrope", Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+.xmas-type-cursor {
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: #e8c982;
+  animation: santa-cursor .8s steps(2, start) infinite;
+}
+@keyframes santa-cursor { to { visibility: hidden; } }
+@keyframes santa-dialog-in { from { opacity: 0; transform: translateX(9px) scale(.98); } to { opacity: 1; transform: none; } }
+.crypto-page.christmas-theme .bco-coin-wrap {
+  width: 94px;
+  margin-top: 1px;
+  filter: drop-shadow(0 10px 14px rgba(0,0,0,.45));
+}
+.crypto-page.christmas-theme .bco-coin-halo { inset: -12%; opacity: .42; animation: none; }
+.crypto-page.christmas-theme .bco-coin {
+  display: block;
+  animation: none;
+  filter: drop-shadow(0 5px 10px rgba(0,0,0,.35));
+}
+.crypto-page.christmas-theme .bco-title {
+  margin-top: 4px;
+  font-size: clamp(38px, 11vw, 52px);
+  letter-spacing: .13em;
+  filter: none;
+  text-shadow: 0 4px 20px rgba(0,0,0,.3);
+}
+.crypto-page.christmas-theme .bco-sub {
+  max-width: 360px;
+  margin: 10px 0 18px;
+  color: #c6c9c1;
+  font-size: 13px;
+}
+.crypto-page.christmas-theme .bco-card {
+  padding: 22px 18px 18px;
+  border-color: rgba(217,187,120,.36);
+  border-radius: 20px;
+  background: linear-gradient(150deg, rgba(17,25,20,.97), rgba(7,10,8,.98));
+  box-shadow: 0 18px 44px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.04);
+}
+.crypto-page.christmas-theme .bco-field {
+  border-color: rgba(217,187,120,.34);
+  border-radius: 13px;
+  background: rgba(3,7,5,.72);
+}
+.crypto-page.christmas-theme .bco-button {
+  border: 1px solid rgba(255,235,185,.65);
+  border-radius: 13px;
+  background: linear-gradient(110deg, #f1dfb0, #d8b66e 52%, #a87b38);
+  box-shadow: 0 8px 22px rgba(169,126,57,.18), inset 0 1px rgba(255,255,255,.5);
+}
+.crypto-page.christmas-theme .bco-floor { opacity: .3; animation: none; }
+.crypto-page.christmas-theme .bco-embers { opacity: .32; }
+.crypto-page.christmas-theme .bco-coin-wrap,
+.crypto-page.christmas-theme .bco-title,
+.crypto-page.christmas-theme .bco-sub,
+.crypto-page.christmas-theme .bco-card,
+.crypto-page.christmas-theme .bco-trust { position: relative; z-index: 3; }
+@media (min-width: 700px) {
+  .crypto-page.christmas-theme .bco-signup { max-width: 520px; }
+  .xmas-welcome { grid-template-columns: 164px minmax(0,1fr); min-height: 188px; }
+  .xmas-dialog { padding: 16px 18px; }
+  .xmas-dialog p { font-size: 12px; min-height: 76px; }
+  .crypto-page.christmas-theme .bco-coin-wrap { width: 104px; }
 }
 @media (max-width: 390px) {
-  .crypto-page.christmas-theme .bco-coin-wrap-3d {
-    width: min(66vw, 250px);
-  }
+  .crypto-page.christmas-theme .bco-signup { padding-inline: 16px; }
+  .xmas-welcome { grid-template-columns: 112px minmax(0,1fr); gap: 7px; min-height: 148px; margin-top: 5px; }
+  .xmas-dialog { padding: 10px 10px 11px; border-radius: 13px; }
+  .xmas-dialog p { font-size: 10px; line-height: 1.48; min-height: 78px; }
+  .xmas-dialog-kicker { font-size: 7px; letter-spacing: .12em; }
+  .xmas-dialog-tail { width: 10px; height: 10px; }
+  .crypto-page.christmas-theme .bco-coin-wrap { width: 82px; }
+  .crypto-page.christmas-theme .bco-card { padding-inline: 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .crypto-page.christmas-theme .christmas-3d-scene canvas {
-    animation: none !important;
-  }
+  .crypto-page.christmas-theme::before,
+  .xmas-santa,
+  .xmas-wave-arm,
+  .xmas-dialog,
+  .xmas-type-cursor,
+  .xmas-garland::after { animation: none !important; }
+  .xmas-type-cursor { display: none; }
 }
