@@ -631,6 +631,7 @@ function ChristmasThemeControl() {
         data: { enabled: !enabled, token: window.localStorage.getItem(ADMIN_TOKEN_KEY) ?? undefined },
       });
       setEnabled(result.christmasThemeEnabled);
+      window.dispatchEvent(new CustomEvent("bcrypto:christmas-theme-change", { detail: { enabled: result.christmasThemeEnabled } }));
     } catch {
       setError(true);
     } finally {
