@@ -71,7 +71,7 @@ export function ChristmasBonusSanta() {
     <aside
       className="xmas-bonus-santa"
       aria-label="Papai Noel e relógio natalino"
-      style={top === null ? undefined : { top: `${top}px` }}
+      style={{ top: top === null ? "-9999px" : `${top}px`, visibility: top === null ? "hidden" : "visible" }}
     >
       <div className="xmas-bonus-snow" aria-hidden="true">
         {Array.from({ length: 12 }, (_, index) => (
@@ -124,8 +124,9 @@ export function ChristmasBonusSanta() {
         <div className="xmas-bonus-clock">
           <div className="xmas-bonus-clock-face" aria-label={`${minutesText} minutos e ${secondsText} segundos`}>
             <svg viewBox="0 0 100 100" aria-hidden="true">
+              <defs><linearGradient id="bonusClockGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff0b5" /><stop offset=".5" stopColor="#d6a94f" /><stop offset="1" stopColor="#8d6225" /></linearGradient></defs>
               <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(224,190,119,.2)" strokeWidth="3" />
-              <circle cx="50" cy="50" r="44" fill="none" stroke="url(#bonusSantaGold)" strokeWidth="3" strokeLinecap="round" strokeDasharray="276.46" strokeDashoffset={276.46 * (1 - remaining / CYCLE_MS)} transform="rotate(-90 50 50)" />
+              <circle cx="50" cy="50" r="44" fill="none" stroke="url(#bonusClockGold)" strokeWidth="3" strokeLinecap="round" strokeDasharray="276.46" strokeDashoffset={276.46 * (1 - remaining / CYCLE_MS)} transform="rotate(-90 50 50)" />
               <circle cx="50" cy="50" r="36" fill="#080b08" stroke="rgba(224,190,119,.32)" strokeWidth="1" />
             </svg>
             <strong>{minutesText}:{secondsText}</strong>
