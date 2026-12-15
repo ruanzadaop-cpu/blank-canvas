@@ -1426,3 +1426,182 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-bright); o
   .xmas-garland::after { animation: none !important; }
   .xmas-type-cursor { display: none; }
 }
+
+
+/* BCRYPTO — Santa + relógio na tela de bônus (isolado; não altera o layout existente) */
+.xmas-bonus-santa {
+  position: absolute;
+  left: 50%;
+  width: calc(100% - 44px);
+  max-width: 416px;
+  display: grid;
+  grid-template-columns: minmax(108px, 38%) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  z-index: 4;
+  transform: translateX(-50%);
+  animation: xmas-bonus-enter .8s cubic-bezier(.2,.8,.2,1) both;
+}
+.xmas-bonus-santa-art {
+  position: relative;
+  width: 100%;
+  max-width: 158px;
+  justify-self: center;
+  z-index: 1;
+}
+.xmas-bonus-santa-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 9px 13px oklch(0 0 0 / 38%));
+}
+.xmas-bonus-santa-glow {
+  position: absolute;
+  z-index: -1;
+  left: 8%;
+  right: 8%;
+  bottom: 2%;
+  height: 22%;
+  border-radius: 50%;
+  background: oklch(0.72 0.13 82 / 24%);
+  filter: blur(17px);
+}
+.xmas-bonus-wave {
+  transform-box: view-box;
+  transform-origin: 151px 128px;
+  animation: xmas-bonus-wave 2.7s .35s cubic-bezier(.42,0,.2,1) 1 both;
+}
+@keyframes xmas-bonus-wave {
+  0%, 100% { transform: rotate(0); }
+  10%, 30%, 50% { transform: rotate(-16deg); }
+  20%, 40%, 60% { transform: rotate(8deg); }
+  74% { transform: rotate(-4deg); }
+  86% { transform: rotate(0); }
+}
+.xmas-bonus-panel {
+  min-width: 0;
+  padding: 12px 12px 11px;
+  border: 1px solid oklch(0.78 0.11 82 / 55%);
+  border-radius: 15px;
+  background: linear-gradient(145deg, oklch(0.13 0.018 150 / 97%), oklch(0.055 0.008 90 / 98%));
+  box-shadow: 0 12px 28px oklch(0 0 0 / 32%), inset 0 1px oklch(1 0 0 / 5%), 0 0 18px oklch(0.75 0.12 84 / 9%);
+}
+.xmas-bonus-eyebrow {
+  display: block;
+  margin-bottom: 6px;
+  color: oklch(0.82 0.12 86);
+  font: 800 8px/1.3 "Manrope", Arial, sans-serif;
+  letter-spacing: .1em;
+  text-align: center;
+}
+.xmas-bonus-panel > p {
+  margin: 0;
+  color: oklch(0.95 0.012 90);
+  font: 600 clamp(9px, 2.55vw, 11px)/1.48 "Manrope", Arial, sans-serif;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.xmas-bonus-clock {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid oklch(0.75 0.1 84 / 22%);
+}
+.xmas-bonus-clock-face {
+  position: relative;
+  width: 76px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, oklch(0.12 0.012 90), oklch(0.045 0.006 90));
+  box-shadow: 0 0 17px oklch(0.74 0.13 84 / 13%), inset 0 0 12px oklch(0 0 0 / 45%);
+}
+.xmas-bonus-clock-face svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 4px oklch(0.8 0.14 85 / 40%));
+}
+.xmas-bonus-clock-face strong {
+  position: relative;
+  color: oklch(0.94 0.12 90);
+  font: 900 19px/1 "Manrope", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .01em;
+  text-shadow: 0 0 11px oklch(0.8 0.14 85 / 28%);
+}
+.xmas-bonus-clock-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.xmas-bonus-clock-copy span {
+  color: oklch(0.86 0.1 86);
+  font: 900 8px/1.3 "Manrope", Arial, sans-serif;
+  letter-spacing: .12em;
+}
+.xmas-bonus-clock-copy small {
+  color: oklch(0.77 0.012 90);
+  font: 500 8px/1.35 "Manrope", Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+.xmas-bonus-snow {
+  position: absolute;
+  inset: -14px -6px;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.xmas-bonus-snow i {
+  position: absolute;
+  top: -8px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: oklch(0.97 0.015 90 / 82%);
+  box-shadow: 0 0 5px oklch(0.95 0.03 90 / 45%);
+  animation: xmas-bonus-snow-fall linear infinite;
+}
+@keyframes xmas-bonus-snow-fall {
+  to { transform: translate3d(8px, 190px, 0); opacity: .12; }
+}
+@keyframes xmas-bonus-enter {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (max-width: 390px) {
+  .xmas-bonus-santa {
+    width: calc(100% - 36px);
+    grid-template-columns: minmax(98px, 36%) minmax(0, 1fr);
+    gap: 7px;
+  }
+  .xmas-bonus-panel { padding: 10px 9px; border-radius: 13px; }
+  .xmas-bonus-clock { grid-template-columns: 66px minmax(0, 1fr); gap: 7px; }
+  .xmas-bonus-clock-face { width: 66px; }
+  .xmas-bonus-clock-face strong { font-size: 17px; }
+  .xmas-bonus-eyebrow { font-size: 7px; letter-spacing: .07em; }
+  .xmas-bonus-clock-copy span { font-size: 7px; letter-spacing: .08em; }
+  .xmas-bonus-clock-copy small { font-size: 7px; }
+}
+@media (max-width: 340px) {
+  .xmas-bonus-santa { grid-template-columns: 88px minmax(0, 1fr); gap: 5px; }
+  .xmas-bonus-panel { padding: 8px 7px; }
+  .xmas-bonus-clock { grid-template-columns: 58px minmax(0, 1fr); gap: 5px; }
+  .xmas-bonus-clock-face { width: 58px; }
+  .xmas-bonus-clock-face strong { font-size: 15px; }
+  .xmas-bonus-panel > p { font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bonus-santa,
+  .xmas-bonus-wave,
+  .xmas-bonus-snow i { animation: none !important; }
+  .xmas-bonus-santa { opacity: 1; }
+}
