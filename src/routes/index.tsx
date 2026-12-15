@@ -9,6 +9,7 @@ import { getDepositOptionAvailability } from "../lib/option-settings.functions";
 import { playUiSound } from "../lib/ui-sounds";
 import coinImage from "../assets/bcrypto-coin.png";
 import { ChristmasWelcome } from "../components/ChristmasWelcome";
+import { ChristmasBonusSanta } from "../components/ChristmasBonusSanta";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -198,6 +199,7 @@ function Index() {
             <div className="lx-meter-bar"><i /></div>
           </div>
           <button type="button" className="lx-button lx-ready" onClick={showValues}>VER VALORES</button>
+          {christmasThemeEnabled ? <ChristmasBonusSanta /> : null}
         </section>
       ) : (
         <div className="content-shell lx-main lx-premium">
