@@ -1504,9 +1504,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-bright); o
 }
 .xmas-bonus-clock {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-columns: 1fr;
+  justify-items: center;
   align-items: center;
-  gap: 9px;
   margin-top: 9px;
   padding-top: 8px;
   border-top: 1px solid oklch(0.75 0.1 84 / 22%);
@@ -1536,22 +1536,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-bright); o
   font-variant-numeric: tabular-nums;
   letter-spacing: .01em;
   text-shadow: 0 0 11px oklch(0.8 0.14 85 / 28%);
-}
-.xmas-bonus-clock-copy {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.xmas-bonus-clock-copy span {
-  color: oklch(0.86 0.1 86);
-  font: 900 8px/1.3 "Manrope", Arial, sans-serif;
-  letter-spacing: .12em;
-}
-.xmas-bonus-clock-copy small {
-  color: oklch(0.77 0.012 90);
-  font: 500 8px/1.35 "Manrope", Arial, sans-serif;
-  overflow-wrap: anywhere;
 }
 .xmas-bonus-snow {
   position: absolute;
@@ -1584,17 +1568,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-bright); o
     gap: 7px;
   }
   .xmas-bonus-panel { padding: 10px 9px; border-radius: 13px; }
-  .xmas-bonus-clock { grid-template-columns: 66px minmax(0, 1fr); gap: 7px; }
   .xmas-bonus-clock-face { width: 66px; }
   .xmas-bonus-clock-face strong { font-size: 17px; }
   .xmas-bonus-eyebrow { font-size: 7px; letter-spacing: .07em; }
-  .xmas-bonus-clock-copy span { font-size: 7px; letter-spacing: .08em; }
-  .xmas-bonus-clock-copy small { font-size: 7px; }
 }
 @media (max-width: 340px) {
   .xmas-bonus-santa { grid-template-columns: 88px minmax(0, 1fr); gap: 5px; }
   .xmas-bonus-panel { padding: 8px 7px; }
-  .xmas-bonus-clock { grid-template-columns: 58px minmax(0, 1fr); gap: 5px; }
   .xmas-bonus-clock-face { width: 58px; }
   .xmas-bonus-clock-face strong { font-size: 15px; }
   .xmas-bonus-panel > p { font-size: 9px; }
