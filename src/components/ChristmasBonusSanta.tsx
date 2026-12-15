@@ -131,11 +131,6 @@ export function ChristmasBonusSanta() {
             </svg>
             <strong>{minutesText}:{secondsText}</strong>
           </div>
-          <div className="xmas-bonus-clock-copy">
-            <span>RELÓGIO NATALINO</span>
-            <small>Ciclo ilustrativo de 10 minutos</small>
-            <small>Reinicia automaticamente ao chegar a zero.</small>
-          </div>
         </div>
       </div>
     </aside>
