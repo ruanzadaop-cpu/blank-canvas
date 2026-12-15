@@ -1585,3 +1585,77 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold-bright); o
   .xmas-bonus-snow i { animation: none !important; }
   .xmas-bonus-santa { opacity: 1; }
 }
+
+
+/* BCRYPTO — floating Christmas soundtrack control */
+.christmas-music-toggle {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 120;
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  border: 1px solid rgba(232, 199, 125, .72);
+  border-radius: 50%;
+  color: #f5dfa5;
+  background: linear-gradient(145deg, rgba(25, 35, 27, .97), rgba(7, 11, 8, .98));
+  box-shadow: 0 5px 18px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.1), 0 0 15px rgba(214,174,94,.13);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.christmas-music-toggle > svg:first-child {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.8;
+}
+.christmas-music-toggle:active { transform: scale(.94); }
+.christmas-music-toggle.is-playing {
+  border-color: rgba(255, 225, 155, .95);
+  box-shadow: 0 5px 20px rgba(0,0,0,.4), 0 0 19px rgba(222,181,96,.25), inset 0 1px rgba(255,255,255,.12);
+}
+.christmas-music-toggle > span,
+.christmas-music-toggle .christmas-music-muted-icon { display: none; }
+.christmas-music-equalizer {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  height: 9px;
+  display: flex;
+  align-items: end;
+  gap: 2px;
+}
+.christmas-music-equalizer b {
+  width: 2px;
+  height: 4px;
+  border-radius: 2px;
+  background: #f2d58d;
+  animation: christmas-equalizer .8s ease-in-out infinite alternate;
+}
+.christmas-music-equalizer b:nth-child(2) { height: 8px; animation-delay: -.35s; }
+.christmas-music-equalizer b:nth-child(3) { height: 5px; animation-delay: -.55s; }
+@keyframes christmas-equalizer {
+  from { transform: scaleY(.45); opacity: .65; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+.christmas-music-toggle:focus-visible {
+  outline: 2px solid #f4d991;
+  outline-offset: 3px;
+}
+@media (max-width: 390px) {
+  .christmas-music-toggle {
+    right: max(13px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-music-toggle,
+  .christmas-music-equalizer b { transition: none; animation: none; }
+}
