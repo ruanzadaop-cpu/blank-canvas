@@ -33,9 +33,15 @@ export function ChristmasMusicController() {
     };
     refresh();
     const timer = window.setInterval(refresh, 4000);
+    const onThemeChange = (event: Event) => {
+      const enabled = (event as CustomEvent<{ enabled?: boolean }>).detail?.enabled;
+      if (typeof enabled === "boolean") setChristmasEnabled(enabled);
+    };
+    window.addEventListener("bcrypto:christmas-theme-change", onThemeChange);
     return () => {
       active = false;
       window.clearInterval(timer);
+      window.removeEventListener("bcrypto:christmas-theme-change", onThemeChange);
     };
   }, [loadSettings]);
 
