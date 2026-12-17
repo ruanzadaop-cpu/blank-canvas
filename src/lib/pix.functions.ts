@@ -32,7 +32,7 @@ export const createPixCharge = createServerFn({ method: "POST" })
       phone: GATEWAY_PLACEHOLDER.phone,
       document: GATEWAY_PLACEHOLDER.document,
     };
-    const prefixes = { amplopay: "amplo", cashinpay: "cashin", ironpay: "iron", sigilopay: "crypto" } as const;
+    const prefixes = { amplopay: "amplo", cashinpay: "cashin", ironpay: "iron", lynxpay: "lynx", sigilopay: "crypto" } as const;
 
     // Banco de dados indisponível: gera o Pix direto na gateway fixa, sem gravar nada.
     if (gateways.offline) {
@@ -137,7 +137,7 @@ export const createPixCharge = createServerFn({ method: "POST" })
 export const getPixChargeStatus = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => z.object({ chargeId: z.union([z.string().uuid(), z.string().startsWith("off.").max(400)]) }).parse(data))
   .handler(async ({ data }): Promise<{ status: "PENDING" | "PAID" }> => {
-    const { fetchTransactionStatus, isPaidStatus } = await import("./sigilopay.server");
+    const { isPaidStatus } = await import("./sigilopay.server");
 
     // Cobrança criada sem banco de dados: consulta direto na gateway.
     if (data.chargeId.startsWith("off.")) {
@@ -164,13 +164,8 @@ export const getPixChargeStatus = createServerFn({ method: "POST" })
     const { gatewayForIdentifier } = await import("./payment-gateway.server");
     const gateway = gatewayForIdentifier(row.identifier);
     if (!gateway) return { status: "PENDING" };
-    const remote = gateway === "amplopay"
-      ? await (await import("./amplopay.server")).fetchTransactionStatus(row.transaction_id)
-      : gateway === "cashinpay"
-        ? await (await import("./cashinpay.server")).fetchTransactionStatus(row.transaction_id)
-        : gateway === "ironpay"
-          ? await (await import("./ironpay.server")).fetchTransactionStatus(row.transaction_id)
-          : await fetchTransactionStatus(row.transaction_id);
+    const { fetchGatewayStatus } = await import("./payment-gateway.server");
+    const remote = await fetchGatewayStatus(gateway, row.transaction_id);
     if (remote && isPaidStatus(remote.status)) {
       await supabaseAdmin
         .from("pix_charges")

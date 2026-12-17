@@ -6,6 +6,7 @@ export const GATEWAY_KEYS = {
   sigilopay: "gateway_sigilopay_enabled",
   cashinpay: "gateway_cashinpay_enabled",
   ironpay: "gateway_ironpay_enabled",
+  lynxpay: "gateway_lynxpay_enabled",
 } as const;
 
 // AmploPay is the primary default. Explicit database settings still
@@ -13,7 +14,7 @@ export const GATEWAY_KEYS = {
 export function resolveGatewaySettings(rows: { key: string; value: string }[]): GatewaySettings {
   const map = new Map(rows.map((r) => [r.key, r.value]));
   const stored = map.get(GATEWAY_KEYS.active);
-  const active = stored === "sigilopay" ? "amplopay" : stored === "amplopay" || stored === "cashinpay" || stored === "ironpay" ? stored : "amplopay";
+  const active = stored === "sigilopay" ? "amplopay" : stored === "amplopay" || stored === "cashinpay" || stored === "ironpay" || stored === "lynxpay" ? stored : "amplopay";
   return {
     active,
     enabled: {
@@ -21,6 +22,7 @@ export function resolveGatewaySettings(rows: { key: string; value: string }[]): 
       sigilopay: map.get(GATEWAY_KEYS.sigilopay) === "true",
       cashinpay: map.get(GATEWAY_KEYS.cashinpay) === "true",
       ironpay: map.get(GATEWAY_KEYS.ironpay) === "true",
+      lynxpay: map.get(GATEWAY_KEYS.lynxpay) === "true",
     },
   };
 }
@@ -31,7 +33,7 @@ export const OFFLINE_GATEWAY: GatewayId = "amplopay";
 export function offlineGatewaySettings(): GatewaySettings {
   return {
     active: OFFLINE_GATEWAY,
-    enabled: { amplopay: true, sigilopay: false, cashinpay: false, ironpay: false },
+    enabled: { amplopay: true, sigilopay: false, cashinpay: false, ironpay: false, lynxpay: false },
     offline: true,
   };
 }
@@ -59,6 +61,7 @@ export async function createGatewayCharge(gateway: GatewayId, input: ChargeInput
   const create = gateway === "amplopay" ? (await import("./amplopay.server")).createPixCharge
     : gateway === "cashinpay" ? (await import("./cashinpay.server")).createPixCharge
     : gateway === "ironpay" ? (await import("./ironpay.server")).createPixCharge
+    : gateway === "lynxpay" ? (await import("./lynxpay.server")).createPixCharge
     : (await import("./sigilopay.server")).createPixCharge;
   return create(input);
 }
@@ -68,6 +71,7 @@ export async function fetchGatewayStatus(gateway: GatewayId, transactionId: stri
   const mod = gateway === "amplopay" ? await import("./amplopay.server")
     : gateway === "cashinpay" ? await import("./cashinpay.server")
     : gateway === "ironpay" ? await import("./ironpay.server")
+    : gateway === "lynxpay" ? await import("./lynxpay.server")
     : await import("./sigilopay.server");
   return mod.fetchTransactionStatus(transactionId);
 }
@@ -77,6 +81,7 @@ export function gatewayForIdentifier(identifier: string): GatewayId | null {
   if (identifier.startsWith("amplo-")) return "amplopay";
   if (identifier.startsWith("cashin-")) return "cashinpay";
   if (identifier.startsWith("iron-")) return "ironpay";
+  if (identifier.startsWith("lynx-")) return "lynxpay";
   if (identifier.startsWith("paradise-") || identifier.startsWith("atenas-")) return null;
   return "sigilopay";
 }

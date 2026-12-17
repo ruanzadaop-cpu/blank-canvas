@@ -27,6 +27,7 @@ async function view(): Promise<AdminGatewayView> {
       sigilopay: Boolean(process.env["SIGILOPAY_PUBLIC_KEY"] && process.env["SIGILOPAY_SECRET_KEY"]),
       cashinpay: Boolean(process.env["CASHIN_PAY_API_KEY"]),
       ironpay: Boolean(process.env["IRON_PAY_TOKEN"] && process.env["IRON_PAY_OFFER_HASH"]),
+      lynxpay: Boolean(process.env["LYNXPAY_PRIVATE_KEY"]),
     },
   };
 }

@@ -75,7 +75,7 @@ function bellNote(ctx: AudioContext, destination: AudioNode, note: number, at: n
     const partialGain = ctx.createGain();
     oscillator.type = "sine";
     oscillator.frequency.setValueAtTime(fundamental * partial, at);
-    partialGain.gain.value = [0.8, 0.24, 0.1, 0.035][index];
+    partialGain.gain.value = [0.8, 0.24, 0.1, 0.035][index] ?? 0;
     oscillator.connect(partialGain).connect(voice);
     oscillator.start(at);
     oscillator.stop(at + 1.95);
@@ -113,7 +113,7 @@ function scheduleLoop(current: MusicEngine, startAt: number) {
     stringChord(context, master, chord, barAt);
     // Soft broken-chord piano, leaving space between phrases.
     [0, 1.5, 2.5].forEach((beat, index) => {
-      const note = chord[(index + barIndex) % chord.length] + 12;
+      const note = (chord[(index + barIndex) % chord.length] ?? 0) + 12;
       pianoNote(context, master, note, barAt + beat * BEAT, 0.24, 0.022);
     });
   });

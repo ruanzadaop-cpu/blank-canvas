@@ -18,7 +18,7 @@ export function ChristmasWelcome() {
 
   useEffect(() => {
     if (!started) return;
-    const full = welcomeLines[line];
+    const full = welcomeLines[line] ?? "";
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
       setVisible(full.length);
@@ -79,7 +79,7 @@ export function ChristmasWelcome() {
       </div>
       <div className="xmas-dialog" role="status" aria-live="polite">
         <span className="xmas-dialog-kicker">UMA MENSAGEM ESPECIAL</span>
-        <p>{started ? welcomeLines[line].slice(0, visible) : ""}<i className="xmas-type-cursor" aria-hidden="true" /></p>
+        <p>{started ? (welcomeLines[line] ?? "").slice(0, visible) : ""}<i className="xmas-type-cursor" aria-hidden="true" /></p>
         <span className="xmas-dialog-tail" aria-hidden="true" />
       </div>
     </section>
