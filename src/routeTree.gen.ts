@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
 import { Route as ApiPublicAmplopayWebhookRouteImport } from './routes/api/public/amplopay-webhook'
+import { Route as ApiPublicBspayWebhookRouteImport } from './routes/api/public/bspay-webhook'
 import { Route as ApiPublicCashinpayWebhookRouteImport } from './routes/api/public/cashinpay-webhook'
 import { Route as ApiPublicIronpayWebhookRouteImport } from './routes/api/public/ironpay-webhook'
 import { Route as ApiPublicLynxpayWebhookRouteImport } from './routes/api/public/lynxpay-webhook'
@@ -45,6 +46,11 @@ const ApiPublicAmplopayWebhookRoute =
     path: '/api/public/amplopay-webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicBspayWebhookRoute = ApiPublicBspayWebhookRouteImport.update({
+  id: '/api/public/bspay-webhook',
+  path: '/api/public/bspay-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCashinpayWebhookRoute =
   ApiPublicCashinpayWebhookRouteImport.update({
     id: '/api/public/cashinpay-webhook',
@@ -74,6 +80,7 @@ export interface FileRoutesByFullPath {
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/': typeof AdminIndexRoute
   '/api/public/amplopay-webhook': typeof ApiPublicAmplopayWebhookRoute
+  '/api/public/bspay-webhook': typeof ApiPublicBspayWebhookRoute
   '/api/public/cashinpay-webhook': typeof ApiPublicCashinpayWebhookRoute
   '/api/public/ironpay-webhook': typeof ApiPublicIronpayWebhookRoute
   '/api/public/lynxpay-webhook': typeof ApiPublicLynxpayWebhookRoute
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin': typeof AdminIndexRoute
   '/api/public/amplopay-webhook': typeof ApiPublicAmplopayWebhookRoute
+  '/api/public/bspay-webhook': typeof ApiPublicBspayWebhookRoute
   '/api/public/cashinpay-webhook': typeof ApiPublicCashinpayWebhookRoute
   '/api/public/ironpay-webhook': typeof ApiPublicIronpayWebhookRoute
   '/api/public/lynxpay-webhook': typeof ApiPublicLynxpayWebhookRoute
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/': typeof AdminIndexRoute
   '/api/public/amplopay-webhook': typeof ApiPublicAmplopayWebhookRoute
+  '/api/public/bspay-webhook': typeof ApiPublicBspayWebhookRoute
   '/api/public/cashinpay-webhook': typeof ApiPublicCashinpayWebhookRoute
   '/api/public/ironpay-webhook': typeof ApiPublicIronpayWebhookRoute
   '/api/public/lynxpay-webhook': typeof ApiPublicLynxpayWebhookRoute
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/admin/dashboard'
     | '/admin/'
     | '/api/public/amplopay-webhook'
+    | '/api/public/bspay-webhook'
     | '/api/public/cashinpay-webhook'
     | '/api/public/ironpay-webhook'
     | '/api/public/lynxpay-webhook'
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
     | '/admin/dashboard'
     | '/admin'
     | '/api/public/amplopay-webhook'
+    | '/api/public/bspay-webhook'
     | '/api/public/cashinpay-webhook'
     | '/api/public/ironpay-webhook'
     | '/api/public/lynxpay-webhook'
@@ -130,6 +141,7 @@ export interface FileRouteTypes {
     | '/admin/dashboard'
     | '/admin/'
     | '/api/public/amplopay-webhook'
+    | '/api/public/bspay-webhook'
     | '/api/public/cashinpay-webhook'
     | '/api/public/ironpay-webhook'
     | '/api/public/lynxpay-webhook'
@@ -140,6 +152,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   ApiPublicAmplopayWebhookRoute: typeof ApiPublicAmplopayWebhookRoute
+  ApiPublicBspayWebhookRoute: typeof ApiPublicBspayWebhookRoute
   ApiPublicCashinpayWebhookRoute: typeof ApiPublicCashinpayWebhookRoute
   ApiPublicIronpayWebhookRoute: typeof ApiPublicIronpayWebhookRoute
   ApiPublicLynxpayWebhookRoute: typeof ApiPublicLynxpayWebhookRoute
@@ -181,6 +194,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/amplopay-webhook'
       fullPath: '/api/public/amplopay-webhook'
       preLoaderRoute: typeof ApiPublicAmplopayWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/bspay-webhook': {
+      id: '/api/public/bspay-webhook'
+      path: '/api/public/bspay-webhook'
+      fullPath: '/api/public/bspay-webhook'
+      preLoaderRoute: typeof ApiPublicBspayWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/cashinpay-webhook': {
@@ -230,6 +250,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   ApiPublicAmplopayWebhookRoute: ApiPublicAmplopayWebhookRoute,
+  ApiPublicBspayWebhookRoute: ApiPublicBspayWebhookRoute,
   ApiPublicCashinpayWebhookRoute: ApiPublicCashinpayWebhookRoute,
   ApiPublicIronpayWebhookRoute: ApiPublicIronpayWebhookRoute,
   ApiPublicLynxpayWebhookRoute: ApiPublicLynxpayWebhookRoute,

@@ -57,7 +57,7 @@ export const listPendingRecords = createServerFn({ method: "POST" })
     createdAt: r.created_at,
     paidAt: r.paid_at,
     transactionId: r.transaction_id,
-    gateway: r.identifier.startsWith("amplo-") ? "AmploPay" : r.identifier.startsWith("lynx-") ? "LynxPayments" : r.identifier.startsWith("cashin-") ? "Cashin Pay" : r.identifier.startsWith("iron-") ? "Iron Pay" : r.identifier.startsWith("paradise-") ? "ParadisePags" : r.identifier.startsWith("atenas-") ? "Atenas Pay" : "SigiloPay",
+    gateway: r.identifier.startsWith("amplo-") ? "AmploPay" : r.identifier.startsWith("lynx-") ? "LynxPayments" : r.identifier.startsWith("bspay-") ? "BSPay" : r.identifier.startsWith("cashin-") ? "Cashin Pay" : r.identifier.startsWith("iron-") ? "Iron Pay" : r.identifier.startsWith("paradise-") ? "ParadisePags" : r.identifier.startsWith("atenas-") ? "Atenas Pay" : "SigiloPay",
     cpf: r.pix_key_type === "CPF" ? r.pix_key : null,
   })) };
 });
