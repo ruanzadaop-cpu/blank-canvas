@@ -39,3 +39,6 @@
 
 - [x] Fazer cadastro e painel ADM funcionarem com o banco de dados pausado e preparar Pix direto pela gateway fixa
 - [x] Substituir Iron Pay pela SigiloPay como gateway fixa sem banco, conforme escolha do usuário
+
+- [x] Adicionar LynxPayments (lynxpayments.com.br) ao Pix e ao painel ADM, só com a chave privada (34 testes; chave aceita em consulta sem cobrança)
+- [ ] Cadastrar o aviso de pagamento no painel da LynxPayments e validar um Pix real — depende do usuário
