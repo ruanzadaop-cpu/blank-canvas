@@ -20,6 +20,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
@@ -52,6 +53,7 @@ export type Database = {
           updated_at: string
           webhook_token: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           created_at?: string
@@ -99,6 +101,7 @@ export type Database = {
           payload_fingerprint: string
           request_id: string
         }
+        ComputedFields: never
         Insert: {
           charge_id?: string | null
           created_at?: string
