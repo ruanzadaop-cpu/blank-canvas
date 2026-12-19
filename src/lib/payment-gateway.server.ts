@@ -1,8 +1,7 @@
-import type { GatewayId, GatewaySettings } from "./pix-types";
+import { GATEWAY_IDS, type GatewayId, type GatewaySettings } from "./pix-types";
 
 export const GATEWAY_KEYS = {
   active: "gateway_active",
-  amplopay: "gateway_amplopay_enabled",
   sigilopay: "gateway_sigilopay_enabled",
   cashinpay: "gateway_cashinpay_enabled",
   ironpay: "gateway_ironpay_enabled",
@@ -10,32 +9,31 @@ export const GATEWAY_KEYS = {
   bspay: "gateway_bspay_enabled",
 } as const;
 
-// AmploPay is the primary default. Explicit database settings still
-// take precedence so an administrator can intentionally switch gateways.
+const DEFAULT_GATEWAY: GatewayId = "sigilopay";
+
+function isGateway(id: string | undefined): id is GatewayId {
+  return (GATEWAY_IDS as readonly string[]).includes(id ?? "");
+}
+
+// The saved choice is used exactly as the administrator set it; only a missing
+// or removed gateway falls back to the default. Nothing is on unless saved as on.
 export function resolveGatewaySettings(rows: { key: string; value: string }[]): GatewaySettings {
   const map = new Map(rows.map((r) => [r.key, r.value]));
   const stored = map.get(GATEWAY_KEYS.active);
-  const active = stored === "sigilopay" ? "amplopay" : stored === "amplopay" || stored === "cashinpay" || stored === "ironpay" || stored === "lynxpay" || stored === "bspay" ? stored : "amplopay";
+  const on = (id: GatewayId) => map.get(GATEWAY_KEYS[id]) === "true";
   return {
-    active,
-    enabled: {
-      amplopay: stored === "sigilopay" ? true : map.has(GATEWAY_KEYS.amplopay) ? map.get(GATEWAY_KEYS.amplopay) === "true" : true,
-      sigilopay: map.get(GATEWAY_KEYS.sigilopay) === "true",
-      cashinpay: map.get(GATEWAY_KEYS.cashinpay) === "true",
-      ironpay: map.get(GATEWAY_KEYS.ironpay) === "true",
-      lynxpay: map.get(GATEWAY_KEYS.lynxpay) === "true",
-      bspay: map.get(GATEWAY_KEYS.bspay) === "true",
-    },
+    active: isGateway(stored) ? stored : DEFAULT_GATEWAY,
+    enabled: { sigilopay: on("sigilopay"), cashinpay: on("cashinpay"), ironpay: on("ironpay"), lynxpay: on("lynxpay"), bspay: on("bspay") },
   };
 }
 
 /** Gateway used when the database is paused or unreachable. */
-export const OFFLINE_GATEWAY: GatewayId = "amplopay";
+export const OFFLINE_GATEWAY: GatewayId = "sigilopay";
 
 export function offlineGatewaySettings(): GatewaySettings {
   return {
     active: OFFLINE_GATEWAY,
-    enabled: { amplopay: true, sigilopay: false, cashinpay: false, ironpay: false, lynxpay: false, bspay: false },
+    enabled: { sigilopay: true, cashinpay: false, ironpay: false, lynxpay: false, bspay: false },
     offline: true,
   };
 }
@@ -60,8 +58,7 @@ type ChargeInput = { identifier: string; amount: number; client: { name: string;
 
 /** Creates a real Pix charge with the given gateway. */
 export async function createGatewayCharge(gateway: GatewayId, input: ChargeInput) {
-  const create = gateway === "amplopay" ? (await import("./amplopay.server")).createPixCharge
-    : gateway === "cashinpay" ? (await import("./cashinpay.server")).createPixCharge
+  const create = gateway === "cashinpay" ? (await import("./cashinpay.server")).createPixCharge
     : gateway === "ironpay" ? (await import("./ironpay.server")).createPixCharge
     : gateway === "lynxpay" ? (await import("./lynxpay.server")).createPixCharge
     : gateway === "bspay" ? (await import("./bspay.server")).createPixCharge
@@ -71,8 +68,7 @@ export async function createGatewayCharge(gateway: GatewayId, input: ChargeInput
 
 /** Reads the real charge status from the given gateway. */
 export async function fetchGatewayStatus(gateway: GatewayId, transactionId: string) {
-  const mod = gateway === "amplopay" ? await import("./amplopay.server")
-    : gateway === "cashinpay" ? await import("./cashinpay.server")
+  const mod = gateway === "cashinpay" ? await import("./cashinpay.server")
     : gateway === "ironpay" ? await import("./ironpay.server")
     : gateway === "lynxpay" ? await import("./lynxpay.server")
     : gateway === "bspay" ? await import("./bspay.server")
@@ -82,11 +78,10 @@ export async function fetchGatewayStatus(gateway: GatewayId, transactionId: stri
 
 /** null = legacy gateway removed from the site (history only, no remote lookup). */
 export function gatewayForIdentifier(identifier: string): GatewayId | null {
-  if (identifier.startsWith("amplo-")) return "amplopay";
   if (identifier.startsWith("cashin-")) return "cashinpay";
   if (identifier.startsWith("iron-")) return "ironpay";
   if (identifier.startsWith("lynx-")) return "lynxpay";
   if (identifier.startsWith("bspay-")) return "bspay";
-  if (identifier.startsWith("paradise-") || identifier.startsWith("atenas-")) return null;
+  if (identifier.startsWith("amplo-") || identifier.startsWith("paradise-") || identifier.startsWith("atenas-")) return null;
   return "sigilopay";
 }

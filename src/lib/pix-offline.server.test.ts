@@ -5,10 +5,10 @@ import { readOfflineChargeId, runOfflineCheckoutOnce, signOfflineChargeId } from
 beforeAll(() => { process.env["ADMIN_SESSION_SECRET"] = "test-secret-for-offline-pix"; });
 
 describe("Pix without database", () => {
-  it("uses only AmploPay, enabled, when the database is unavailable", () => {
+  it("uses only SigiloPay, enabled, when the database is unavailable", () => {
     const settings = offlineGatewaySettings();
-    expect(settings.active).toBe("amplopay");
-    expect(settings.enabled).toEqual({ amplopay: true, sigilopay: false, cashinpay: false, ironpay: false, lynxpay: false, bspay: false });
+    expect(settings.active).toBe("sigilopay");
+    expect(settings.enabled).toEqual({ sigilopay: true, cashinpay: false, ironpay: false, lynxpay: false, bspay: false });
     expect(settings.offline).toBe(true);
   });
 

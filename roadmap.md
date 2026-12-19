@@ -44,3 +44,5 @@
 - [x] Adicionar BSPay (api.bspay.co) ao Pix e ao painel ADM, com chave pública e privada
 - [ ] Validar um Pix real pela BSPay — depende do usuário
 - [ ] Cadastrar o aviso de pagamento no painel da LynxPayments e validar um Pix real — depende do usuário
+
+- [x] Remover a AmploPay e corrigir a ativação da SigiloPay no painel ADM (demais cards mantidos, conforme resposta do usuário)
