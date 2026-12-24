@@ -27,6 +27,7 @@ import { ADMIN_LOCAL_KEY, ADMIN_TOKEN_KEY, logoutAdmin, verifyAdminAccess } from
 import { adminDepositors, adminFinancialData, adminReferrals, adminTransactions } from "../lib/admin-content";
 import { depositOptions } from "../lib/crypto-content";
 import { deleteAllPendingRecords, listPendingRecords, processPendingRecord, type PendingRecord } from "../lib/admin-pending.functions";
+import { startPaymentListSync } from "../lib/payment-list-sync";
 import { getDepositOptionAvailability, setDepositOptionBlocked, setRegistrationAccess, setChristmasThemeEnabled } from "../lib/option-settings.functions";
 import { getGatewaySettings, updateGatewaySettings } from "../lib/gateway-settings.functions";
 import {
@@ -333,19 +334,25 @@ function PendingSection({ review }: { review: "PENDENTE" | "PAGO" }) {
   const [selected, setSelected] = useState<PendingRecord | null>(null);
   const [busy, setBusy] = useState(false);
   const [isBrowser, setIsBrowser] = useState(false);
-
-  async function load() {
-    try {
-      const result = await list({ data: { review, token: window.localStorage.getItem(ADMIN_TOKEN_KEY) ?? undefined } });
-      setItems(result.items); setOffline(result.offline); setFailed(false);
-    } catch { setFailed(true); setItems((prev) => prev ?? []); }
-  }
+  const refreshRef = useRef<(() => Promise<void>) | null>(null);
+  async function load() { await refreshRef.current?.(); }
   useEffect(() => {
+    let active = true;
     setIsBrowser(true);
-    load();
-    const t = window.setInterval(load, 15000);
-    return () => window.clearInterval(t);
-  }, []);
+    const sync = startPaymentListSync(async () => {
+      try {
+        const result = await list({ data: { review, token: window.localStorage.getItem(ADMIN_TOKEN_KEY) ?? undefined } });
+        if (!active) return;
+        // A temporary connection failure must not erase the already displayed list.
+        setItems((previous) => result.offline ? previous ?? [] : result.items);
+        setOffline(result.offline); setFailed(false);
+      } catch {
+        if (active) { setFailed(true); setItems((previous) => previous ?? []); }
+      }
+    }, review === "PAGO" ? 3000 : 15000, window, () => document.visibilityState === "visible");
+    refreshRef.current = sync.refresh;
+    return () => { active = false; refreshRef.current = null; sync.stop(); };
+  }, [list, review]);
 
   async function markProcessed() {
     if (!selected) return;

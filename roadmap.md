@@ -1,5 +1,10 @@
 # Roadmap
 
+- [x] Identificar atraso em PAGOS: leitura aguardava reconciliação e SigiloPay retornava HTTP 429
+- [x] Tornar atualização da lista somente leitura, sem reprocessar registros, com sincronização frequente e recuperação de conexão
+- [x] Validar atualização automática, eventos simultâneos e recuperação de conexão: 39 testes passaram e navegador com respostas isoladas; nenhuma escrita executada pelo trabalho
+- [ ] Validar cobrança e confirmação reais de ponta a ponta — depende de teste com a gateway após cessar HTTP 429; webhooks atuais retornam 503 na verificação remota. Não reprocessar histórico
+
 - [x] Aproximar cadastro da nova referência: símbolo, título metálico, bordas, campo e botão
 - [x] Refinar gráfico ilustrativo, mensagem e fundo decorativo preto/dourado
 - [x] Conferir novo visual e avanço do cadastro em celular e computador (320px, 440px, 1280px)

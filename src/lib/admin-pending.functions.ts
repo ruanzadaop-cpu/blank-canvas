@@ -33,8 +33,7 @@ export const listPendingRecords = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ token: z.string().optional(), review: z.enum(["PENDENTE", "PAGO"]).default("PENDENTE") }).parse(d ?? {}))
   .handler(async ({ data: input }): Promise<{ items: PendingRecord[]; offline: boolean }> => {
   await assertAdmin(input.token);
-  const { reconcilePendingCharges } = await import("./pix-reconcile.server");
-  await reconcilePendingCharges().catch((e) => console.error("reconcile failed", e));
+  // Listing is read-only: never reprocess stored charges or wait for provider calls.
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const query = supabaseAdmin
     .from("pix_charges")
@@ -42,7 +41,7 @@ export const listPendingRecords = createServerFn({ method: "POST" })
     .not("pix_key", "is", null);
   // PAGOS = confirmed by the gateway (status PAID) or manually processed; PENDENTES = neither.
   const { data, error } = await (input.review === "PAGO"
-    ? query.or("status.eq.PAID,review_status.in.(PAGO,PROCESSADO)").order("paid_at", { ascending: false, nullsFirst: false }).limit(200)
+    ? query.or("status.eq.PAID,review_status.in.(PAGO,PROCESSADO)").order("paid_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(200)
     : query.neq("status", "PAID").eq("review_status", "PENDENTE").order("created_at", { ascending: false }).limit(200)).abortSignal(AbortSignal.timeout(4000));
   // Banco indisponível: o painel abre sem a lista; os depósitos ficam só na gateway.
   if (error) return { items: [], offline: true };
