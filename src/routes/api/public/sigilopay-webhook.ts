@@ -4,7 +4,7 @@ export const Route = createFileRoute("/api/public/sigilopay-webhook")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const { parseWebhook, validWebhookToken } = await import("@/lib/pix-webhook.server");
+        const { parseWebhook, resolveWebhookOutcome, validWebhookToken } = await import("@/lib/pix-webhook.server");
         const raw = await request.text();
         let payload: ReturnType<typeof parseWebhook>;
         try {
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/api/public/sigilopay-webhook")({
         if (!transactionId && !identifier) return new Response("missing id", { status: 400 });
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { fetchTransactionStatus, isPaidStatus } = await import("@/lib/sigilopay.server");
+        const { fetchTransactionStatus } = await import("@/lib/sigilopay.server");
 
         const query = supabaseAdmin.from("pix_charges").select("id, webhook_token, transaction_id");
         const { data: row } = transactionId
@@ -34,25 +34,28 @@ export const Route = createFileRoute("/api/public/sigilopay-webhook")({
           return new Response("invalid token", { status: 401 });
         }
 
-        // Nunca confia apenas no corpo recebido: confirma o status na SigiloPay.
-        const remote = row.transaction_id ? await fetchTransactionStatus(row.transaction_id) : null;
-        if (!remote) return new Response("status verification unavailable", { status: 503 });
-        const status = remote.status;
-        const paid = isPaidStatus(status);
+        // The per-charge token authenticates the sender. The status is still checked
+        // with SigiloPay, but an unavailable status query (rate limit, outage) must
+        // not leave a confirmed payment pending.
+        let remote = row.transaction_id ? await fetchTransactionStatus(row.transaction_id).catch(() => null) : null;
+        if (!remote && row.transaction_id) {
+          await new Promise((resolve) => setTimeout(resolve, 600));
+          remote = await fetchTransactionStatus(row.transaction_id).catch(() => null);
+        }
+        const outcome = resolveWebhookOutcome(payload, remote);
+        if (!outcome) return Response.json({ received: true, status: "UNCHANGED" });
+        if (!remote) console.warn("SigiloPay webhook: status query unavailable, recorded the authenticated notification");
 
         const { error } = await supabaseAdmin
           .from("pix_charges")
-          .update({
-            status: paid ? "PAID" : status,
-            paid_at: paid ? (remote.payedAt ?? new Date().toISOString()) : null,
-          })
+          .update({ status: outcome.status, paid_at: outcome.paidAt })
           .eq("id", row.id)
           // A confirmed payment is settled: later notifications never undo or re-date it.
           .neq("status", "PAID");
 
         if (error) return new Response("could not record status", { status: 500 });
 
-        return Response.json({ received: true, status: paid ? "PAID" : status });
+        return Response.json({ received: true, status: outcome.status });
       },
     },
   },

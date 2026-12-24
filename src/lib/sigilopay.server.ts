@@ -80,7 +80,10 @@ export async function fetchTransactionStatus(
     `${API_BASE}/gateway/transactions?id=${encodeURIComponent(transactionId)}`,
     { headers: credentials() },
   );
-  if (!response.ok) return null;
+  if (!response.ok) {
+    console.error("SigiloPay status query failed", response.status);
+    return null;
+  }
   const payload = (await response.json().catch(() => null)) as
     | { status?: string; payedAt?: string | null }
     | null;

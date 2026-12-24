@@ -16,7 +16,8 @@
 - Payment authorization lives in `payment-safety.server.ts`; production uses real provider calls and tests mock transport rather than replace checkout with simulations.
 - Checkout reservations use the service-role-only `pix_checkout_requests` table and `pix-idempotency.server.ts`; atomic unique inserts prevent concurrent duplicate charges across server instances, and uncertain attempts are never automatically reissued.
 - Shared PIX enums and types live in `pix-types.ts`, keeping runtime constants out of server-function client stubs.
-- Provider webhook parsing lives in `pix-webhook.server.ts` and accepts documented nested transaction payloads plus legacy flat payloads; stored tokens and remote status verification protect updates.
+- Provider webhook parsing lives in `pix-webhook.server.ts` and accepts documented nested transaction payloads plus legacy flat payloads; the stored per-charge token authenticates the sender, the remote status wins when its query works, and an authenticated paid notification is recorded when that query is unavailable, so rate limits never leave a paid charge pending.
+- Admin clean-up of pending charges archives rows (`review_status = ARQUIVADO`) instead of deleting them, because a later confirmation needs the row to reach PAGOS.
 - Payment callbacks use one canonical integration URL, never request hosts or transaction IDs, because SigiloPay reuses registrations by callback URL; any account webhook setup occurs outside checkout.
 
 - Arquivos `src/lib/*.functions.ts` só podem exportar funções criadas com `createServerFn`; helpers server-side (ex.: verificação de admin) ficam locais ou em módulos `.server.ts`. Exportar outra coisa quebra o stub de cliente e derruba as rotas que importam o arquivo (erro "Import denied in client environment").

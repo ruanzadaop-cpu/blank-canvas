@@ -35,14 +35,31 @@ export const listPendingRecords = createServerFn({ method: "POST" })
   await assertAdmin(input.token);
   // Listing is read-only: never reprocess stored charges or wait for provider calls.
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const query = supabaseAdmin
-    .from("pix_charges")
-    .select("id, identifier, transaction_id, customer_name, pix_key, pix_key_type, amount_cents, status, review_status, created_at, paid_at")
-    .not("pix_key", "is", null);
+  const columns = "id, identifier, transaction_id, customer_name, pix_key, pix_key_type, amount_cents, status, review_status, created_at, paid_at";
+  const base = () => supabaseAdmin.from("pix_charges").select(columns).not("pix_key", "is", null);
   // PAGOS = confirmed by the gateway (status PAID) or manually processed; PENDENTES = neither.
-  const { data, error } = await (input.review === "PAGO"
-    ? query.or("status.eq.PAID,review_status.in.(PAGO,PROCESSADO)").order("paid_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(200)
-    : query.neq("status", "PAID").eq("review_status", "PENDENTE").order("created_at", { ascending: false }).limit(200)).abortSignal(AbortSignal.timeout(4000));
+  // PAGOS reads every page so no confirmed payment is cut off by a row limit.
+  const PAGE = 1000;
+  let data: Awaited<ReturnType<typeof readPaid>>["data"] = [];
+  let error: unknown = null;
+  function readPaid(from: number) {
+    return base().or("status.eq.PAID,review_status.in.(PAGO,PROCESSADO)")
+      .order("paid_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).order("id", { ascending: false })
+      .range(from, from + PAGE - 1).abortSignal(AbortSignal.timeout(4000));
+  }
+  if (input.review === "PAGO") {
+    const all: NonNullable<typeof data> = [];
+    for (let from = 0; ; from += PAGE) {
+      const page = await readPaid(from);
+      if (page.error) { error = page.error; break; }
+      all.push(...(page.data ?? []));
+      if ((page.data ?? []).length < PAGE) break;
+    }
+    data = all;
+  } else {
+    const pending = await base().neq("status", "PAID").eq("review_status", "PENDENTE").order("created_at", { ascending: false }).limit(200).abortSignal(AbortSignal.timeout(4000));
+    data = pending.data; error = pending.error;
+  }
   // Banco indisponível: o painel abre sem a lista; os depósitos ficam só na gateway.
   if (error) return { items: [], offline: true };
   return { offline: false, items: (data ?? []).map((r) => ({
@@ -76,7 +93,9 @@ export const deleteAllPendingRecords = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await assertAdmin(data.token);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("pix_charges").delete().eq("review_status", "PENDENTE").neq("status", "PAID").not("pix_key", "is", null);
+    // Archive instead of delete: a charge cleared from PENDENTES can still be paid,
+    // and its record must exist for the confirmation to reach PAGOS.
+    const { error } = await supabaseAdmin.from("pix_charges").update({ review_status: "ARQUIVADO" }).eq("review_status", "PENDENTE").neq("status", "PAID").not("pix_key", "is", null);
     if (error) throw new Error("Falha ao apagar pendentes");
     return { ok: true };
   });

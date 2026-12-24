@@ -51,3 +51,9 @@
 - [ ] Cadastrar o aviso de pagamento no painel da LynxPayments e validar um Pix real — depende do usuário
 
 - [x] Remover a AmploPay e corrigir a ativação da SigiloPay no painel ADM (demais cards mantidos, conforme resposta do usuário)
+
+- [x] Registrar a confirmação da SigiloPay mesmo quando a consulta de conferência falha (aviso autenticado pelo token da cobrança)
+- [x] Trocar a exclusão de pendentes por arquivamento, para que um pagamento posterior ainda apareça em PAGOS
+- [x] Ler todos os pagos sem limite de 200 registros
+- [ ] Publicar o site para a correção valer nos pagamentos reais — depende do usuário
+- [ ] Recuperar pagamentos confirmados cujas cobranças foram apagadas — depende da decisão do usuário (a chave Pix do cliente foi apagada junto)
