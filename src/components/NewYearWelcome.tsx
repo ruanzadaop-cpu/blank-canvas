@@ -1,9 +1,26 @@
 import { useEffect, useState, type CSSProperties } from "react";
 
-const message = "Feliz Ano-Novo! Que venha um novo ciclo cheio de conquistas! 🥂✨";
+const message = "Estamos chegando a um novo ciclo! Que venha um ano cheio de conquistas! ✨🥂";
+
+function getNewYearCountdown() {
+  const now = new Date();
+  const target = new Date(now.getFullYear() + (now.getMonth() === 0 && now.getDate() === 1 ? 0 : now.getFullYear() < 2027 ? 2027 - now.getFullYear() : 1), 0, 1).getTime();
+  const total = Math.max(0, target - now.getTime());
+  const days = Math.floor(total / 86400000);
+  const hours = Math.floor((total % 86400000) / 3600000);
+  const minutes = Math.floor((total % 3600000) / 60000);
+  const seconds = Math.floor((total % 60000) / 1000);
+  return { days: String(days).padStart(2, "0"), hours: String(hours).padStart(2, "0"), minutes: String(minutes).padStart(2, "0"), seconds: String(seconds).padStart(2, "0") };
+}
 
 export function NewYearWelcome({ compact = false }: { compact?: boolean }) {
   const [visible, setVisible] = useState(0);
+  const [remaining, setRemaining] = useState(() => getNewYearCountdown());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setRemaining(getNewYearCountdown()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -50,6 +67,13 @@ export function NewYearWelcome({ compact = false }: { compact?: boolean }) {
       <div className="newyear-message" role="status" aria-live="polite">
         <span>✨ UM NOVO CICLO COMEÇA</span>
         <p>{message.slice(0, visible)}{visible < message.length ? <i aria-hidden="true"/> : null}</p>
+        <div className="newyear-countdown" aria-label="Contagem regressiva para o Ano-Novo">
+          <span>FALTAM</span>
+          <strong>{remaining.days}<small>d</small></strong>
+          <strong>{remaining.hours}<small>h</small></strong>
+          <strong>{remaining.minutes}<small>m</small></strong>
+          <strong>{remaining.seconds}<small>s</small></strong>
+        </div>
       </div>
     </section>
   );
