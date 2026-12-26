@@ -42,7 +42,7 @@ function Index() {
   const [submitting, setSubmitting] = useState(false);
   const [adminOpening, setAdminOpening] = useState(false);
   const [accessError, setAccessError] = useState("");
-  const [newYearThemeEnabled, setChristmasThemeEnabled] = useState(false);
+  const [newYearThemeEnabled, setNewYearThemeEnabled] = useState(false);
   const checkAccess = useServerFn(getDepositOptionAvailability);
   const navigate = useNavigate();
   const initial = useMemo(() => registeredName.trim().charAt(0).toUpperCase() || "R", [registeredName]);
@@ -55,13 +55,18 @@ function Index() {
           if (cancelled) return;
           setOption90Blocked(r.option90Blocked);
           setRegistrationLocked(r.registrationLocked);
-          setChristmasThemeEnabled(r.newYearThemeEnabled);
+          setNewYearThemeEnabled(r.newYearThemeEnabled);
         })
         .catch(() => { /* mantém o estado atual */ });
     };
     load();
+    const onThemeChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ enabled?: boolean }>).detail;
+      if (typeof detail?.enabled === "boolean") setNewYearThemeEnabled(detail.enabled);
+    };
+    window.addEventListener("bcrypto:newyear-theme-change", onThemeChange);
     const id = setInterval(load, 4000);
-    return () => { cancelled = true; clearInterval(id); };
+    return () => { cancelled = true; clearInterval(id); window.removeEventListener("bcrypto:newyear-theme-change", onThemeChange); };
   }, []);
 
   useEffect(() => {
