@@ -136,6 +136,7 @@ function Index() {
           <i key={index} style={{ left: `${left}%`, top: `${top}%`, width: size, height: size, animationDelay: `${delay}s` }} />
         ))}
       </div>
+      {newYearThemeEnabled ? <NewYearEffects /> : null}
 
       {stage === "warp" ? (
         <section className="lx-warp" aria-live="polite">
@@ -156,7 +157,6 @@ function Index() {
               <svg viewBox="0 0 28 20" role="img" aria-label="Bandeira do Brasil"><rect width="28" height="20" rx="3" fill="#009b3a" /><path d="M14 2.5 25.5 10 14 17.5 2.5 10z" fill="#fedf00" /><circle cx="14" cy="10" r="4.4" fill="#002776" /><path d="M9.8 9.2c2.8-.6 5.8-.2 8.3 1.1" stroke="#fff" strokeWidth=".8" fill="none" /></svg>
             </button>
           </div>
-          {newYearThemeEnabled ? <NewYearEffects /> : null}
           {newYearThemeEnabled ? <NewYearWelcome /> : null}
           {newYearThemeEnabled ? (
             <div className="bco-coin-wrap xmas-coin" aria-hidden="true">
