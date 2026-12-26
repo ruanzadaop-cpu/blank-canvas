@@ -25,7 +25,7 @@ export function ChristmasMusicController() {
     const refresh = () => {
       loadSettings()
         .then((settings) => {
-          if (active) setChristmasEnabled(settings.christmasThemeEnabled && !settings.offline);
+          if (active) setChristmasEnabled(settings.newYearThemeEnabled && !settings.offline);
         })
         .catch(() => {
           if (active) setChristmasEnabled(false);

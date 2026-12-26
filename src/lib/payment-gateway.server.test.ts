@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { gatewayForIdentifier, offlineGatewaySettings, resolveGatewaySettings } from "./payment-gateway.server";
 
-const ALL_OFF = { sigilopay: false, cashinpay: false, ironpay: false, lynxpay: false, bspay: false };
+const ALL_OFF = { sigilopay: false, cashinpay: false, ironpay: false, lynxpay: false, bspay: false, gladepay: false };
 
 describe("gateway settings", () => {
   it("selects SigiloPay, turned off, when nothing is saved", () => {
@@ -47,6 +47,7 @@ describe("gateway settings", () => {
     expect(gatewayForIdentifier("iron-x")).toBe("ironpay");
     expect(gatewayForIdentifier("lynx-x")).toBe("lynxpay");
     expect(gatewayForIdentifier("bspay-x")).toBe("bspay");
+    expect(gatewayForIdentifier("glade-x")).toBe("gladepay");
     expect(gatewayForIdentifier("crypto-x")).toBe("sigilopay");
     expect(gatewayForIdentifier("amplo-x")).toBeNull();
     expect(gatewayForIdentifier("paradise-x")).toBeNull();
