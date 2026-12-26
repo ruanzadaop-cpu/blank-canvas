@@ -28,7 +28,7 @@ import { adminDepositors, adminFinancialData, adminReferrals, adminTransactions 
 import { depositOptions } from "../lib/crypto-content";
 import { deleteAllPendingRecords, listPendingRecords, processPendingRecord, type PendingRecord } from "../lib/admin-pending.functions";
 import { startPaymentListSync } from "../lib/payment-list-sync";
-import { getDepositOptionAvailability, setDepositOptionBlocked, setRegistrationAccess, setChristmasThemeEnabled } from "../lib/option-settings.functions";
+import { getDepositOptionAvailability, setDepositOptionBlocked, setRegistrationAccess, setNewYearThemeEnabled } from "../lib/option-settings.functions";
 import { getGatewaySettings, updateGatewaySettings } from "../lib/gateway-settings.functions";
 import {
   applyTrade,
@@ -546,7 +546,7 @@ function ProfileScreen({ onLogout }: { onLogout: () => Promise<void> }) {
       <ScreenTitle eyebrow="CONTA ADMINISTRATIVA" title="Perfil" />
       <div className="profile-admin-card"><div className="profile-admin-avatar">R</div><h2>Ruan</h2><p>Administrador principal</p><span><ShieldCheck /> Acesso verificado</span></div>
       <div className="profile-options"><button type="button"><User /> Dados do perfil <ChevronRight /></button><button type="button"><ShieldCheck /> Segurança <ChevronRight /></button></div>
-      <ChristmasThemeControl />
+      <NewYearThemeControl />
       <RegistrationAccessControl />
       <Option90Control />
       <GatewaysControl />
@@ -611,7 +611,7 @@ function GatewaysControl() {
   );
 }
 
-function ChristmasThemeControl() {
+function NewYearThemeControl() {
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [offline, setOffline] = useState(false);
@@ -622,7 +622,7 @@ function ChristmasThemeControl() {
     getDepositOptionAvailability()
       .then((settings) => {
         if (!cancelled) {
-          setEnabled(settings.christmasThemeEnabled);
+          setEnabled(settings.newYearThemeEnabled);
           setOffline(settings.offline);
         }
       })
@@ -635,11 +635,11 @@ function ChristmasThemeControl() {
     setBusy(true);
     setError(false);
     try {
-      const result = await setChristmasThemeEnabled({
+      const result = await setNewYearThemeEnabled({
         data: { enabled: !enabled, token: window.localStorage.getItem(ADMIN_TOKEN_KEY) ?? undefined },
       });
-      setEnabled(result.christmasThemeEnabled);
-      window.dispatchEvent(new CustomEvent("bcrypto:christmas-theme-change", { detail: { enabled: result.christmasThemeEnabled } }));
+      setEnabled(result.newYearThemeEnabled);
+      window.dispatchEvent(new CustomEvent("bcrypto:newyear-theme-change", { detail: { enabled: result.newYearThemeEnabled } }));
     } catch {
       setError(true);
     } finally {
@@ -648,11 +648,11 @@ function ChristmasThemeControl() {
   }
 
   return (
-    <div className="option-control-card christmas-admin-control">
+    <div className="option-control-card newyear-admin-control">
       <div className="option-control-info">
-        <h3>🎄 Tema especial de Natal</h3>
+        <h3>✨ Tema Especial de Ano-Novo</h3>
         <p className={enabled ? "is-active" : "is-blocked"}>
-          {enabled === null ? "Carregando..." : offline ? "INDISPONÍVEL — banco de dados pausado" : enabled ? "ATIVADO — decoração natalina visível no site" : "DESATIVADO — tema original"}
+          {enabled === null ? "Carregando..." : offline ? "INDISPONÍVEL — banco de dados pausado" : enabled ? "ATIVADO — decoração de Ano-Novo visível no site" : "DESATIVADO — tema original"}
         </p>
         {error ? <p className="access-control-error" role="alert">Não foi possível salvar. Verifique sua sessão.</p> : null}
       </div>
