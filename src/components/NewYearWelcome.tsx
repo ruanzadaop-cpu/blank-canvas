@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 const message = "Feliz Ano-Novo! Que venha um novo ciclo cheio de conquistas! 🥂✨";
 
@@ -59,7 +59,7 @@ export function NewYearEffects() {
   return (
     <div className="newyear-effects" aria-hidden="true">
       <span className="newyear-firework firework-one"/><span className="newyear-firework firework-two"/>
-      {Array.from({ length: 18 }, (_, index) => <i key={index} style={{ "--particle-x": `${(index * 37) % 100}%`, "--particle-delay": `${(index % 7) * -0.8}s`, "--particle-size": `${2 + index % 3}px` } as React.CSSProperties}/>)}
+      {Array.from({ length: 18 }, (_, index) => <i key={index} style={{ "--particle-x": `${(index * 37) % 100}%`, "--particle-delay": `${(index % 7) * -0.8}s`, "--particle-size": `${2 + index % 3}px` } as CSSProperties}/>)}
     </div>
   );
 }
