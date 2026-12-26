@@ -4,7 +4,8 @@ const message = "Estamos chegando a um novo ciclo! Que venha um ano cheio de con
 
 function getNewYearCountdown() {
   const now = new Date();
-  const target = new Date(now.getFullYear() + (now.getMonth() === 0 && now.getDate() === 1 ? 0 : now.getFullYear() < 2027 ? 2027 - now.getFullYear() : 1), 0, 1).getTime();
+  const targetYear = now.getMonth() === 0 && now.getDate() === 1 ? now.getFullYear() : now.getFullYear() + 1;
+  const target = new Date(targetYear, 0, 1).getTime();
   const total = Math.max(0, target - now.getTime());
   const days = Math.floor(total / 86400000);
   const hours = Math.floor((total % 86400000) / 3600000);
@@ -64,7 +65,7 @@ export function NewYearWelcome({ compact = false }: { compact?: boolean }) {
         </svg>
         <span className="newyear-mascot-glow"/>
       </div>
-      <div className="newyear-message" role="status" aria-live="polite">
+      <div className="newyear-message">
         <span>✨ UM NOVO CICLO COMEÇA</span>
         <p>{message.slice(0, visible)}{visible < message.length ? <i aria-hidden="true"/> : null}</p>
         <div className="newyear-countdown" aria-label="Contagem regressiva para o Ano-Novo">
