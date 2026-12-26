@@ -4,6 +4,7 @@ export function startPaymentListSync(
   intervalMs: number,
   events: EventTarget,
   isVisible: () => boolean,
+  automatic = true,
 ) {
   let stopped = false;
   let running = false;
@@ -19,14 +20,16 @@ export function startPaymentListSync(
     catch { /* The next refresh recovers temporary failures. */ }
     finally {
       running = false;
-      if (!stopped) {
+      if (!stopped && automatic) {
         if (again) { again = false; void refresh(); }
         else timer = setTimeout(() => { if (isVisible()) void refresh(); }, intervalMs);
       }
     }
   };
   const resume = () => { if (isVisible()) void refresh(); };
-  for (const event of ["focus", "online", "visibilitychange"]) events.addEventListener(event, resume);
+  if (automatic) {
+    for (const event of ["focus", "online", "visibilitychange"]) events.addEventListener(event, resume);
+  }
   void refresh();
 
   return {

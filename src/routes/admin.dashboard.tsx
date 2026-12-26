@@ -349,7 +349,8 @@ function PendingSection({ review }: { review: "PENDENTE" | "PAGO" }) {
       } catch {
         if (active) { setFailed(true); setItems((previous) => previous ?? []); }
       }
-    }, review === "PAGO" ? 3000 : 15000, window, () => document.visibilityState === "visible");
+    // Temporary PAGOS pause: retain initial reading, resume only with explicit authorization.
+    }, review === "PAGO" ? 3000 : 15000, window, () => document.visibilityState === "visible", review !== "PAGO");
     refreshRef.current = sync.refresh;
     return () => { active = false; refreshRef.current = null; sync.stop(); };
   }, [list, review]);

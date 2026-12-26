@@ -4,6 +4,19 @@ import { startPaymentListSync } from "./payment-list-sync";
 afterEach(() => vi.useRealTimers());
 
 describe("paid list read-only synchronization", () => {
+  it("keeps the initial list but never automatically refreshes while paused", async () => {
+    vi.useFakeTimers();
+    const events = new EventTarget();
+    const read = vi.fn(async () => {});
+    const sync = startPaymentListSync(read, 3000, events, () => true, false);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(read).toHaveBeenCalledTimes(1);
+    for (const event of ["online", "focus", "visibilitychange"]) events.dispatchEvent(new Event(event));
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(read).toHaveBeenCalledTimes(1);
+    sync.stop();
+  });
+
   it("reads new simultaneous confirmations automatically without duplicate refreshes", async () => {
     vi.useFakeTimers();
     let records = ["existing"];

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Pausar temporariamente somente as atualizações automáticas de PAGOS, sem aviso visual, preservando leitura inicial, registros e gateway; reativar apenas com autorização expressa
+
 - [x] Identificar atraso em PAGOS: leitura aguardava reconciliação e SigiloPay retornava HTTP 429
 - [x] Tornar atualização da lista somente leitura, sem reprocessar registros, com sincronização frequente e recuperação de conexão
 - [x] Validar atualização automática, eventos simultâneos e recuperação de conexão: 39 testes passaram e navegador com respostas isoladas; nenhuma escrita executada pelo trabalho
