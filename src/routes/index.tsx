@@ -8,8 +8,8 @@ import { ADMIN_TOKEN_KEY, verifyAdminAccess } from "../lib/admin-auth.functions"
 import { getDepositOptionAvailability } from "../lib/option-settings.functions";
 import { playUiSound } from "../lib/ui-sounds";
 import coinImage from "../assets/bcrypto-coin.png";
-import { ChristmasWelcome } from "../components/ChristmasWelcome";
-import { ChristmasBonusSanta } from "../components/ChristmasBonusSanta";
+import { NewYearWelcome, NewYearEffects } from "../components/NewYearWelcome";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -42,7 +42,7 @@ function Index() {
   const [submitting, setSubmitting] = useState(false);
   const [adminOpening, setAdminOpening] = useState(false);
   const [accessError, setAccessError] = useState("");
-  const [christmasThemeEnabled, setChristmasThemeEnabled] = useState(false);
+  const [newYearThemeEnabled, setChristmasThemeEnabled] = useState(false);
   const checkAccess = useServerFn(getDepositOptionAvailability);
   const navigate = useNavigate();
   const initial = useMemo(() => registeredName.trim().charAt(0).toUpperCase() || "R", [registeredName]);
@@ -55,7 +55,7 @@ function Index() {
           if (cancelled) return;
           setOption90Blocked(r.option90Blocked);
           setRegistrationLocked(r.registrationLocked);
-          setChristmasThemeEnabled(r.christmasThemeEnabled);
+          setChristmasThemeEnabled(r.newYearThemeEnabled);
         })
         .catch(() => { /* mantém o estado atual */ });
     };
@@ -123,7 +123,7 @@ function Index() {
   }
 
   return (
-    <main className={`crypto-page${christmasThemeEnabled ? " christmas-theme" : ""}`}>
+    <main className={`crypto-page${newYearThemeEnabled ? " newyear-theme" : ""}`}>
       <div className="crypto-grid" aria-hidden="true" />
       <div className="crypto-aurora" aria-hidden="true" />
       <div className="particles" aria-hidden="true">
@@ -151,9 +151,9 @@ function Index() {
               <svg viewBox="0 0 28 20" role="img" aria-label="Bandeira do Brasil"><rect width="28" height="20" rx="3" fill="#009b3a" /><path d="M14 2.5 25.5 10 14 17.5 2.5 10z" fill="#fedf00" /><circle cx="14" cy="10" r="4.4" fill="#002776" /><path d="M9.8 9.2c2.8-.6 5.8-.2 8.3 1.1" stroke="#fff" strokeWidth=".8" fill="none" /></svg>
             </button>
           </div>
-          {christmasThemeEnabled ? <div className="xmas-garland" aria-hidden="true" /> : null}
-          {christmasThemeEnabled ? <ChristmasWelcome /> : null}
-          {christmasThemeEnabled ? (
+          {newYearThemeEnabled ? <NewYearEffects /> : null}
+          {newYearThemeEnabled ? <NewYearWelcome /> : null}
+          {newYearThemeEnabled ? (
             <div className="bco-coin-wrap xmas-coin" aria-hidden="true">
               <div className="bco-coin-halo" />
               <img className="bco-coin" src={coinImage} width={816} height={816} alt="" />
@@ -199,7 +199,7 @@ function Index() {
             <div className="lx-meter-bar"><i /></div>
           </div>
           <button type="button" className="lx-button lx-ready" onClick={showValues}>VER VALORES</button>
-          {christmasThemeEnabled ? <ChristmasBonusSanta /> : null}
+          {newYearThemeEnabled ? <NewYearWelcome compact /> : null}
         </section>
       ) : (
         <div className="content-shell lx-main lx-premium">
