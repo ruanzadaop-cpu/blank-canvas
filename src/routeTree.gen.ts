@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
+import { Route as ApiPublicApplyfyWebhookRouteImport } from './routes/api/public/applyfy-webhook'
 import { Route as ApiPublicBspayWebhookRouteImport } from './routes/api/public/bspay-webhook'
 import { Route as ApiPublicCashinpayWebhookRouteImport } from './routes/api/public/cashinpay-webhook'
 import { Route as ApiPublicGladepayWebhookRouteImport } from './routes/api/public/gladepay-webhook'
@@ -39,6 +40,11 @@ const AdminDashboardRoute = AdminDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => AdminRoute,
+} as any)
+const ApiPublicApplyfyWebhookRoute = ApiPublicApplyfyWebhookRouteImport.update({
+  id: '/api/public/applyfy-webhook',
+  path: '/api/public/applyfy-webhook',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicBspayWebhookRoute = ApiPublicBspayWebhookRouteImport.update({
   id: '/api/public/bspay-webhook',
@@ -79,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/': typeof AdminIndexRoute
+  '/api/public/applyfy-webhook': typeof ApiPublicApplyfyWebhookRoute
   '/api/public/bspay-webhook': typeof ApiPublicBspayWebhookRoute
   '/api/public/cashinpay-webhook': typeof ApiPublicCashinpayWebhookRoute
   '/api/public/gladepay-webhook': typeof ApiPublicGladepayWebhookRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin': typeof AdminIndexRoute
+  '/api/public/applyfy-webhook': typeof ApiPublicApplyfyWebhookRoute
   '/api/public/bspay-webhook': typeof ApiPublicBspayWebhookRoute
   '/api/public/cashinpay-webhook': typeof ApiPublicCashinpayWebhookRoute
   '/api/public/gladepay-webhook': typeof ApiPublicGladepayWebhookRoute
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/': typeof AdminIndexRoute
+  '/api/public/applyfy-webhook': typeof ApiPublicApplyfyWebhookRoute
   '/api/public/bspay-webhook': typeof ApiPublicBspayWebhookRoute
   '/api/public/cashinpay-webhook': typeof ApiPublicCashinpayWebhookRoute
   '/api/public/gladepay-webhook': typeof ApiPublicGladepayWebhookRoute
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/dashboard'
     | '/admin/'
+    | '/api/public/applyfy-webhook'
     | '/api/public/bspay-webhook'
     | '/api/public/cashinpay-webhook'
     | '/api/public/gladepay-webhook'
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin/dashboard'
     | '/admin'
+    | '/api/public/applyfy-webhook'
     | '/api/public/bspay-webhook'
     | '/api/public/cashinpay-webhook'
     | '/api/public/gladepay-webhook'
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/dashboard'
     | '/admin/'
+    | '/api/public/applyfy-webhook'
     | '/api/public/bspay-webhook'
     | '/api/public/cashinpay-webhook'
     | '/api/public/gladepay-webhook'
@@ -151,6 +163,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
+  ApiPublicApplyfyWebhookRoute: typeof ApiPublicApplyfyWebhookRoute
   ApiPublicBspayWebhookRoute: typeof ApiPublicBspayWebhookRoute
   ApiPublicCashinpayWebhookRoute: typeof ApiPublicCashinpayWebhookRoute
   ApiPublicGladepayWebhookRoute: typeof ApiPublicGladepayWebhookRoute
@@ -188,6 +201,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/dashboard'
       preLoaderRoute: typeof AdminDashboardRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/api/public/applyfy-webhook': {
+      id: '/api/public/applyfy-webhook'
+      path: '/api/public/applyfy-webhook'
+      fullPath: '/api/public/applyfy-webhook'
+      preLoaderRoute: typeof ApiPublicApplyfyWebhookRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/bspay-webhook': {
       id: '/api/public/bspay-webhook'
@@ -249,6 +269,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
+  ApiPublicApplyfyWebhookRoute: ApiPublicApplyfyWebhookRoute,
   ApiPublicBspayWebhookRoute: ApiPublicBspayWebhookRoute,
   ApiPublicCashinpayWebhookRoute: ApiPublicCashinpayWebhookRoute,
   ApiPublicGladepayWebhookRoute: ApiPublicGladepayWebhookRoute,

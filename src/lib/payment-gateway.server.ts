@@ -8,6 +8,7 @@ export const GATEWAY_KEYS = {
   lynxpay: "gateway_lynxpay_enabled",
   bspay: "gateway_bspay_enabled",
   gladepay: "gateway_gladepay_enabled",
+  applyfy: "gateway_applyfy_enabled",
 } as const;
 
 const DEFAULT_GATEWAY: GatewayId = "sigilopay";
@@ -24,7 +25,7 @@ export function resolveGatewaySettings(rows: { key: string; value: string }[]): 
   const on = (id: GatewayId) => map.get(GATEWAY_KEYS[id]) === "true";
   return {
     active: isGateway(stored) ? stored : DEFAULT_GATEWAY,
-    enabled: { sigilopay: on("sigilopay"), cashinpay: on("cashinpay"), ironpay: on("ironpay"), lynxpay: on("lynxpay"), bspay: on("bspay"), gladepay: on("gladepay") },
+    enabled: { sigilopay: on("sigilopay"), cashinpay: on("cashinpay"), ironpay: on("ironpay"), lynxpay: on("lynxpay"), bspay: on("bspay"), gladepay: on("gladepay"), applyfy: on("applyfy") },
   };
 }
 
@@ -34,7 +35,7 @@ export const OFFLINE_GATEWAY: GatewayId = "sigilopay";
 export function offlineGatewaySettings(): GatewaySettings {
   return {
     active: OFFLINE_GATEWAY,
-    enabled: { sigilopay: true, cashinpay: false, ironpay: false, lynxpay: false, bspay: false, gladepay: false },
+    enabled: { sigilopay: true, cashinpay: false, ironpay: false, lynxpay: false, bspay: false, gladepay: false, applyfy: false },
     offline: true,
   };
 }
@@ -64,6 +65,7 @@ export async function createGatewayCharge(gateway: GatewayId, input: ChargeInput
     : gateway === "lynxpay" ? (await import("./lynxpay.server")).createPixCharge
     : gateway === "bspay" ? (await import("./bspay.server")).createPixCharge
     : gateway === "gladepay" ? (await import("./gladepay.server")).createPixCharge
+    : gateway === "applyfy" ? (await import("./applyfy.server")).createPixCharge
     : (await import("./sigilopay.server")).createPixCharge;
   return create(input);
 }
@@ -75,6 +77,7 @@ export async function fetchGatewayStatus(gateway: GatewayId, transactionId: stri
     : gateway === "lynxpay" ? await import("./lynxpay.server")
     : gateway === "bspay" ? await import("./bspay.server")
     : gateway === "gladepay" ? await import("./gladepay.server")
+    : gateway === "applyfy" ? await import("./applyfy.server")
     : await import("./sigilopay.server");
   return mod.fetchTransactionStatus(transactionId);
 }
@@ -86,6 +89,7 @@ export function gatewayForIdentifier(identifier: string): GatewayId | null {
   if (identifier.startsWith("lynx-")) return "lynxpay";
   if (identifier.startsWith("bspay-")) return "bspay";
   if (identifier.startsWith("glade-")) return "gladepay";
+  if (identifier.startsWith("applyfy-")) return "applyfy";
   if (identifier.startsWith("amplo-") || identifier.startsWith("paradise-") || identifier.startsWith("atenas-")) return null;
   return "sigilopay";
 }

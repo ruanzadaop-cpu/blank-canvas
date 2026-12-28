@@ -59,3 +59,6 @@
 - [x] Ler todos os pagos sem limite de 200 registros
 - [ ] Publicar o site para a correção valer nos pagamentos reais — depende do usuário
 - [ ] Recuperar pagamentos confirmados cujas cobranças foram apagadas — depende da decisão do usuário (a chave Pix do cliente foi apagada junto)
+
+- [x] Adicionar Applyfy (app.applyfy.com.br) ao Pix e ao painel ADM, com chave pública e privada
+- [ ] Validar um Pix real pela Applyfy — depende do usuário

@@ -29,6 +29,7 @@ async function view(): Promise<AdminGatewayView> {
       lynxpay: Boolean(process.env["LYNXPAY_PRIVATE_KEY"]),
       bspay: Boolean(process.env["BSPAY_PUBLIC_KEY"] && process.env["BSPAY_PRIVATE_KEY"]),
       gladepay: Boolean(process.env["GLADEPAY_PRIVATE_KEY"]),
+      applyfy: Boolean(process.env["APPLYFY_PUBLIC_KEY"] && process.env["APPLYFY_SECRET_KEY"]),
     },
   };
 }

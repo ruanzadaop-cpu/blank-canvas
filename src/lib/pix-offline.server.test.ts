@@ -8,7 +8,7 @@ describe("Pix without database", () => {
   it("uses only SigiloPay, enabled, when the database is unavailable", () => {
     const settings = offlineGatewaySettings();
     expect(settings.active).toBe("sigilopay");
-    expect(settings.enabled).toEqual({ sigilopay: true, cashinpay: false, ironpay: false, lynxpay: false, bspay: false, gladepay: false });
+    expect(settings.enabled).toEqual({ sigilopay: true, cashinpay: false, ironpay: false, lynxpay: false, bspay: false, gladepay: false, applyfy: false });
     expect(settings.offline).toBe(true);
   });
 

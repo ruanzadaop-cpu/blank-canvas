@@ -32,7 +32,7 @@ export const createPixCharge = createServerFn({ method: "POST" })
       phone: GATEWAY_PLACEHOLDER.phone,
       document: GATEWAY_PLACEHOLDER.document,
     };
-    const prefixes = { cashinpay: "cashin", ironpay: "iron", lynxpay: "lynx", bspay: "bspay", gladepay: "glade", sigilopay: "crypto" } as const;
+    const prefixes = { cashinpay: "cashin", ironpay: "iron", lynxpay: "lynx", bspay: "bspay", gladepay: "glade", applyfy: "applyfy", sigilopay: "crypto" } as const;
 
     // Banco de dados indisponível: gera o Pix direto na gateway fixa, sem gravar nada.
     if (gateways.offline) {
