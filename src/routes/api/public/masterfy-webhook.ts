@@ -39,9 +39,12 @@ export const Route = createFileRoute("/api/public/masterfy-webhook")({
             .maybeSingle();
           row = (data as ChargeRow | null) ?? null;
         }
-        // 200 e não 404: a MasterFy para de reenviar avisos ao receber 404,
-        // e não há nada a registrar para uma cobrança que o site não conhece.
-        if (!row || !row.identifier.startsWith("masterfy-") || !row.transaction_id) return Response.json({ received: true, status: "UNKNOWN" });
+        // A cobrança pode ser criada na gateway instantes antes de ser gravada no
+        // banco. Responder 503 permite que a MasterFy reenvie o webhook após a corrida.
+        if (!row) return new Response("charge not registered yet; retry webhook", { status: 503 });
+        if (!row.identifier.startsWith("masterfy-") || !row.transaction_id) {
+          return Response.json({ received: true, status: "UNKNOWN" });
+        }
 
         // O aviso enviado para notificationUrl não é assinado, então o corpo nunca
         // é confiado: o status é confirmado direto na MasterFy. 503 faz ela reenviar.
