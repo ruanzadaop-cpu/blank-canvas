@@ -10,6 +10,7 @@ export async function reconcilePendingCharges(limit = 25): Promise<number> {
   const bspay = await import("./bspay.server");
   const glade = await import("./gladepay.server");
   const applyfy = await import("./applyfy.server");
+  const masterfy = await import("./masterfy.server");
   const since = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
   const { data } = await supabaseAdmin
     .from("pix_charges")
@@ -23,7 +24,7 @@ export async function reconcilePendingCharges(limit = 25): Promise<number> {
   await Promise.all((data ?? []).map(async (row) => {
     const gateway = gatewayForIdentifier(row.identifier);
     if (!gateway || !row.transaction_id) return;
-    const remote = await (gateway === "cashinpay" ? cashin : gateway === "ironpay" ? iron : gateway === "lynxpay" ? lynx : gateway === "bspay" ? bspay : gateway === "gladepay" ? glade : gateway === "applyfy" ? applyfy : sigilo).fetchTransactionStatus(row.transaction_id).catch(() => null);
+    const remote = await (gateway === "cashinpay" ? cashin : gateway === "ironpay" ? iron : gateway === "lynxpay" ? lynx : gateway === "bspay" ? bspay : gateway === "gladepay" ? glade : gateway === "applyfy" ? applyfy : gateway === "masterfy" ? masterfy : sigilo).fetchTransactionStatus(row.transaction_id).catch(() => null);
     const paid = remote ? sigilo.isPaidStatus(remote.status) : false;
     // Only a PENDING row can become PAID, so a payment is never confirmed twice.
     await supabaseAdmin.from("pix_charges")

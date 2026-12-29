@@ -19,6 +19,7 @@ import { Route as ApiPublicCashinpayWebhookRouteImport } from './routes/api/publ
 import { Route as ApiPublicGladepayWebhookRouteImport } from './routes/api/public/gladepay-webhook'
 import { Route as ApiPublicIronpayWebhookRouteImport } from './routes/api/public/ironpay-webhook'
 import { Route as ApiPublicLynxpayWebhookRouteImport } from './routes/api/public/lynxpay-webhook'
+import { Route as ApiPublicMasterfyWebhookRouteImport } from './routes/api/public/masterfy-webhook'
 import { Route as ApiPublicSigilopayWebhookRouteImport } from './routes/api/public/sigilopay-webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -73,6 +74,12 @@ const ApiPublicLynxpayWebhookRoute = ApiPublicLynxpayWebhookRouteImport.update({
   path: '/api/public/lynxpay-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMasterfyWebhookRoute =
+  ApiPublicMasterfyWebhookRouteImport.update({
+    id: '/api/public/masterfy-webhook',
+    path: '/api/public/masterfy-webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicSigilopayWebhookRoute =
   ApiPublicSigilopayWebhookRouteImport.update({
     id: '/api/public/sigilopay-webhook',
@@ -91,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/api/public/gladepay-webhook': typeof ApiPublicGladepayWebhookRoute
   '/api/public/ironpay-webhook': typeof ApiPublicIronpayWebhookRoute
   '/api/public/lynxpay-webhook': typeof ApiPublicLynxpayWebhookRoute
+  '/api/public/masterfy-webhook': typeof ApiPublicMasterfyWebhookRoute
   '/api/public/sigilopay-webhook': typeof ApiPublicSigilopayWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -103,6 +111,7 @@ export interface FileRoutesByTo {
   '/api/public/gladepay-webhook': typeof ApiPublicGladepayWebhookRoute
   '/api/public/ironpay-webhook': typeof ApiPublicIronpayWebhookRoute
   '/api/public/lynxpay-webhook': typeof ApiPublicLynxpayWebhookRoute
+  '/api/public/masterfy-webhook': typeof ApiPublicMasterfyWebhookRoute
   '/api/public/sigilopay-webhook': typeof ApiPublicSigilopayWebhookRoute
 }
 export interface FileRoutesById {
@@ -117,6 +126,7 @@ export interface FileRoutesById {
   '/api/public/gladepay-webhook': typeof ApiPublicGladepayWebhookRoute
   '/api/public/ironpay-webhook': typeof ApiPublicIronpayWebhookRoute
   '/api/public/lynxpay-webhook': typeof ApiPublicLynxpayWebhookRoute
+  '/api/public/masterfy-webhook': typeof ApiPublicMasterfyWebhookRoute
   '/api/public/sigilopay-webhook': typeof ApiPublicSigilopayWebhookRoute
 }
 export interface FileRouteTypes {
@@ -132,6 +142,7 @@ export interface FileRouteTypes {
     | '/api/public/gladepay-webhook'
     | '/api/public/ironpay-webhook'
     | '/api/public/lynxpay-webhook'
+    | '/api/public/masterfy-webhook'
     | '/api/public/sigilopay-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '/api/public/gladepay-webhook'
     | '/api/public/ironpay-webhook'
     | '/api/public/lynxpay-webhook'
+    | '/api/public/masterfy-webhook'
     | '/api/public/sigilopay-webhook'
   id:
     | '__root__'
@@ -157,6 +169,7 @@ export interface FileRouteTypes {
     | '/api/public/gladepay-webhook'
     | '/api/public/ironpay-webhook'
     | '/api/public/lynxpay-webhook'
+    | '/api/public/masterfy-webhook'
     | '/api/public/sigilopay-webhook'
   fileRoutesById: FileRoutesById
 }
@@ -169,6 +182,7 @@ export interface RootRouteChildren {
   ApiPublicGladepayWebhookRoute: typeof ApiPublicGladepayWebhookRoute
   ApiPublicIronpayWebhookRoute: typeof ApiPublicIronpayWebhookRoute
   ApiPublicLynxpayWebhookRoute: typeof ApiPublicLynxpayWebhookRoute
+  ApiPublicMasterfyWebhookRoute: typeof ApiPublicMasterfyWebhookRoute
   ApiPublicSigilopayWebhookRoute: typeof ApiPublicSigilopayWebhookRoute
 }
 
@@ -244,6 +258,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLynxpayWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/masterfy-webhook': {
+      id: '/api/public/masterfy-webhook'
+      path: '/api/public/masterfy-webhook'
+      fullPath: '/api/public/masterfy-webhook'
+      preLoaderRoute: typeof ApiPublicMasterfyWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/sigilopay-webhook': {
       id: '/api/public/sigilopay-webhook'
       path: '/api/public/sigilopay-webhook'
@@ -275,6 +296,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicGladepayWebhookRoute: ApiPublicGladepayWebhookRoute,
   ApiPublicIronpayWebhookRoute: ApiPublicIronpayWebhookRoute,
   ApiPublicLynxpayWebhookRoute: ApiPublicLynxpayWebhookRoute,
+  ApiPublicMasterfyWebhookRoute: ApiPublicMasterfyWebhookRoute,
   ApiPublicSigilopayWebhookRoute: ApiPublicSigilopayWebhookRoute,
 }
 export const routeTree = rootRouteImport

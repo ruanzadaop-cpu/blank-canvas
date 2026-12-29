@@ -62,3 +62,5 @@
 
 - [x] Adicionar Applyfy (app.applyfy.com.br) ao Pix e ao painel ADM, com chave pública e privada
 - [ ] Validar um Pix real pela Applyfy — depende do usuário
+- [x] Adicionar Masterfy (masterfypagamentos.com) ao Pix e ao painel ADM, com chave privada
+- [ ] Validar um Pix real pela Masterfy — depende do usuário

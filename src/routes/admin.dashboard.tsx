@@ -556,7 +556,7 @@ function ProfileScreen({ onLogout }: { onLogout: () => Promise<void> }) {
 }
 
 type GatewayView = Awaited<ReturnType<typeof getGatewaySettings>>;
-const GATEWAY_LABELS = { sigilopay: "SigiloPay", cashinpay: "Cashin Pay", ironpay: "Iron Pay", lynxpay: "LynxPayments", bspay: "BSPay", gladepay: "GladePay", applyfy: "Applyfy" } as const;
+const GATEWAY_LABELS = { sigilopay: "SigiloPay", cashinpay: "Cashin Pay", ironpay: "Iron Pay", lynxpay: "LynxPayments", bspay: "BSPay", gladepay: "GladePay", applyfy: "Applyfy", masterfy: "Masterfy" } as const;
 
 function GatewaysControl() {
   const load = useServerFn(getGatewaySettings);
