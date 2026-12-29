@@ -349,7 +349,7 @@ function PendingSection({ review }: { review: "PENDENTE" | "PAGO" }) {
       } catch {
         if (active) { setFailed(true); setItems((previous) => previous ?? []); }
       }
-    // Temporary PAGOS pause: retain initial reading, resume only with explicit authorization.
+    // Keep both payment tabs synchronized automatically without a manual reload.
     }, review === "PAGO" ? 3000 : 5000, window, () => document.visibilityState === "visible", true);
     refreshRef.current = sync.refresh;
     return () => { active = false; refreshRef.current = null; sync.stop(); };
