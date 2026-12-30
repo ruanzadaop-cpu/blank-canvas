@@ -54,18 +54,13 @@ export const updateGatewaySettings = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await assertAdmin(data.token);
     const { GATEWAY_KEYS } = await import("./payment-gateway.server");
-    if ((await view()).offline) throw new Error("Banco de dados indisponível");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const now = new Date().toISOString();
-    const rows: { key: string; value: string; updated_at: string }[] = [];
+    const { writeAdminSettings } = await import("./admin-settings-store.server");
+    const entries: Record<string, string> = {};
     if (data.active) {
-      rows.push({ key: GATEWAY_KEYS.active, value: data.active, updated_at: now });
-      rows.push({ key: GATEWAY_KEYS.activeExplicit, value: "true", updated_at: now });
+      entries[GATEWAY_KEYS.active] = data.active;
+      entries[GATEWAY_KEYS.activeExplicit] = "true";
     }
-    if (data.enable) rows.push({ key: GATEWAY_KEYS[data.enable.gateway], value: String(data.enable.enabled), updated_at: now });
-    if (rows.length) {
-      const { error } = await supabaseAdmin.from("app_settings").upsert(rows);
-      if (error) throw new Error("Falha ao salvar configuração");
-    }
+    if (data.enable) entries[GATEWAY_KEYS[data.enable.gateway]] = String(data.enable.enabled);
+    if (Object.keys(entries).length) await writeAdminSettings(entries);
     return view();
   });
