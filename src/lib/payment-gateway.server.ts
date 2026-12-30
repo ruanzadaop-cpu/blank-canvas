@@ -34,12 +34,12 @@ export function resolveGatewaySettings(rows: { key: string; value: string }[]): 
 }
 
 /** Gateway used when the database is paused or unreachable. */
-export const OFFLINE_GATEWAY: GatewayId = "sigilopay";
+export const OFFLINE_GATEWAY: GatewayId = "lxpay";
 
 export function offlineGatewaySettings(): GatewaySettings {
   return {
     active: OFFLINE_GATEWAY,
-    enabled: { sigilopay: true, cashinpay: false, ironpay: false, lynxpay: false, bspay: false, gladepay: false, applyfy: false, masterfy: false, lxpay: false },
+    enabled: { sigilopay: false, cashinpay: false, ironpay: false, lynxpay: false, bspay: false, gladepay: false, applyfy: false, masterfy: false, lxpay: true },
     offline: true,
   };
 }
