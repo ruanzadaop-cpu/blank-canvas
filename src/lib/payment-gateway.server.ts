@@ -47,16 +47,11 @@ export function offlineGatewaySettings(): GatewaySettings {
 
 export async function loadGatewaySettings(): Promise<GatewaySettings> {
   try {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin
-      .from("app_settings")
-      .select("key, value")
-      .in("key", Object.values(GATEWAY_KEYS))
-      .abortSignal(AbortSignal.timeout(4000));
-    if (error) throw error;
-    return resolveGatewaySettings(data ?? []);
+    const { readAdminSettings } = await import("./admin-settings-store.server");
+    const values = await readAdminSettings(Object.values(GATEWAY_KEYS));
+    return resolveGatewaySettings([...values].map(([key, value]) => ({ key, value })));
   } catch (error) {
-    console.error("gateway settings unavailable, using offline gateway", error instanceof Error ? error.message : error);
+    console.error("persistent gateway settings unavailable, using LXPay fallback", error instanceof Error ? error.message : error);
     return offlineGatewaySettings();
   }
 }
