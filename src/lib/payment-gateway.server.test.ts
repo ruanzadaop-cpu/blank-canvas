@@ -4,8 +4,11 @@ import { gatewayForIdentifier, offlineGatewaySettings, resolveGatewaySettings } 
 const ALL_OFF = { sigilopay: false, cashinpay: false, ironpay: false, lynxpay: false, bspay: false, gladepay: false, applyfy: false, masterfy: false, lxpay: false };
 
 describe("gateway settings", () => {
-  it("selects SigiloPay, turned off, when nothing is saved", () => {
-    expect(resolveGatewaySettings([])).toEqual({ active: "sigilopay", enabled: ALL_OFF });
+  it("selects and enables LXPay when no gateway setting is saved", () => {
+    expect(resolveGatewaySettings([])).toEqual({
+      active: "lxpay",
+      enabled: { ...ALL_OFF, lxpay: true },
+    });
   });
   it("activating SigiloPay turns on SigiloPay and nothing else", () => {
     expect(resolveGatewaySettings([
@@ -22,7 +25,7 @@ describe("gateway settings", () => {
       { key: "gateway_amplopay_enabled", value: "true" },
       { key: "gateway_paradisepags_enabled", value: "true" },
       { key: "gateway_atenaspay_enabled", value: "true" },
-    ])).toEqual({ active: "sigilopay", enabled: ALL_OFF });
+    ])).toEqual({ active: "lxpay", enabled: { ...ALL_OFF, lxpay: true } });
   });
   it("activating SigiloPay never turns on or selects another gateway", () => {
     const settings = resolveGatewaySettings([
@@ -39,8 +42,8 @@ describe("gateway settings", () => {
       { key: "gateway_ironpay_enabled", value: "true" },
     ])).toEqual({ active: "ironpay", enabled: { ...ALL_OFF, ironpay: true } });
   });
-  it("uses SigiloPay when the database is unavailable", () => {
-    expect(offlineGatewaySettings()).toEqual({ active: "sigilopay", enabled: { ...ALL_OFF, sigilopay: true }, offline: true });
+  it("uses LXPay when the database is unavailable", () => {
+    expect(offlineGatewaySettings()).toEqual({ active: "lxpay", enabled: { ...ALL_OFF, lxpay: true }, offline: true });
   });
   it("routes identifiers by prefix", () => {
     expect(gatewayForIdentifier("cashin-x")).toBe("cashinpay");
