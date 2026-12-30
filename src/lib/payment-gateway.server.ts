@@ -13,18 +13,20 @@ export const GATEWAY_KEYS = {
   lxpay: "gateway_lxpay_enabled",
 } as const;
 
-const DEFAULT_GATEWAY: GatewayId = "sigilopay";
+const DEFAULT_GATEWAY: GatewayId = "lxpay";
 
 function isGateway(id: string | undefined): id is GatewayId {
   return (GATEWAY_IDS as readonly string[]).includes(id ?? "");
 }
 
-// The saved choice is used exactly as the administrator set it; only a missing
-// or removed gateway falls back to the default. Nothing is on unless saved as on.
+// Keep an explicit administrator choice. On a fresh configuration, LXPay is
+// the primary gateway and is enabled by default; explicit saved toggles win.
 export function resolveGatewaySettings(rows: { key: string; value: string }[]): GatewaySettings {
   const map = new Map(rows.map((r) => [r.key, r.value]));
   const stored = map.get(GATEWAY_KEYS.active);
-  const on = (id: GatewayId) => map.get(GATEWAY_KEYS[id]) === "true";
+  const on = (id: GatewayId) => map.has(GATEWAY_KEYS[id])
+    ? map.get(GATEWAY_KEYS[id]) === "true"
+    : !isGateway(stored) && id === DEFAULT_GATEWAY;
   return {
     active: isGateway(stored) ? stored : DEFAULT_GATEWAY,
     enabled: { sigilopay: on("sigilopay"), cashinpay: on("cashinpay"), ironpay: on("ironpay"), lynxpay: on("lynxpay"), bspay: on("bspay"), gladepay: on("gladepay"), applyfy: on("applyfy"), masterfy: on("masterfy"), lxpay: on("lxpay") },
