@@ -19,28 +19,37 @@ async function assertAdmin(token?: string) {
 }
 
 export const getDepositOptionAvailability = createServerFn({ method: "GET" }).handler(
-  async (): Promise<{ option90Blocked: boolean; registrationLocked: boolean; newYearThemeEnabled: boolean; offline: boolean }> => {
+  async (): Promise<{ option90Blocked: boolean; registrationLocked: boolean; newYearThemeEnabled: boolean; offline: boolean; themeOffline: boolean }> => {
+    let newYearThemeEnabled = true;
+    let themeOffline = false;
     try {
-      // Read through the server-only service client so the public app can
-      // receive this non-sensitive boolean even when app_settings has RLS
-      // policies that prevent anonymous/publishable-key SELECT access.
+      const { readAdminSettings } = await import("./admin-settings-store.server");
+      const theme = await readAdminSettings([NEW_YEAR_THEME_KEY]);
+      newYearThemeEnabled = theme.get(NEW_YEAR_THEME_KEY) !== "false";
+    } catch (error) {
+      themeOffline = true;
+      console.error("persistent theme settings unavailable", error instanceof Error ? error.message : error);
+    }
+
+    try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data, error } = await supabaseAdmin
         .from("app_settings")
         .select("key, value")
-        .in("key", [OPTION_90_KEY, REGISTRATION_ACCESS_KEY, NEW_YEAR_THEME_KEY])
+        .in("key", [OPTION_90_KEY, REGISTRATION_ACCESS_KEY])
         .abortSignal(AbortSignal.timeout(4000));
       if (error) throw error;
       const values = new Map(data.map((setting) => [setting.key, setting.value]));
       return {
         option90Blocked: values.get(OPTION_90_KEY) === "true",
         registrationLocked: isRegistrationLocked(values.get(REGISTRATION_ACCESS_KEY)),
-        newYearThemeEnabled: values.get(NEW_YEAR_THEME_KEY) === "true",
+        newYearThemeEnabled,
         offline: false,
+        themeOffline,
       };
     } catch (error) {
       console.error("app settings unavailable", error instanceof Error ? error.message : error);
-      return { option90Blocked: false, registrationLocked: false, newYearThemeEnabled: false, offline: true };
+      return { option90Blocked: false, registrationLocked: false, newYearThemeEnabled, offline: true, themeOffline };
     }
   },
 );
@@ -62,11 +71,8 @@ export const setNewYearThemeEnabled = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ enabled: z.boolean(), token: z.string().optional() }).parse(d))
   .handler(async ({ data }) => {
     await assertAdmin(data.token);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin
-      .from("app_settings")
-      .upsert({ key: NEW_YEAR_THEME_KEY, value: data.enabled ? "true" : "false", updated_at: new Date().toISOString() });
-    if (error) throw new Error("Falha ao salvar configuração");
+    const { writeAdminSettings } = await import("./admin-settings-store.server");
+    await writeAdminSettings({ [NEW_YEAR_THEME_KEY]: data.enabled ? "true" : "false" });
     return { ok: true as const, newYearThemeEnabled: data.enabled };
   });
 
