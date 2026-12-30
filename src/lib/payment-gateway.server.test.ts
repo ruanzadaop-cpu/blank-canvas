@@ -13,6 +13,7 @@ describe("gateway settings", () => {
   it("activating SigiloPay turns on SigiloPay and nothing else", () => {
     expect(resolveGatewaySettings([
       { key: "gateway_active", value: "sigilopay" },
+      { key: "gateway_active_explicit", value: "true" },
       { key: "gateway_sigilopay_enabled", value: "true" },
     ])).toEqual({ active: "sigilopay", enabled: { ...ALL_OFF, sigilopay: true } });
   });
@@ -39,6 +40,7 @@ describe("gateway settings", () => {
   it("preserves an explicit administrator choice to use Iron Pay", () => {
     expect(resolveGatewaySettings([
       { key: "gateway_active", value: "ironpay" },
+      { key: "gateway_active_explicit", value: "true" },
       { key: "gateway_ironpay_enabled", value: "true" },
     ])).toEqual({ active: "ironpay", enabled: { ...ALL_OFF, ironpay: true } });
   });
