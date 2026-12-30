@@ -58,7 +58,10 @@ export const updateGatewaySettings = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const now = new Date().toISOString();
     const rows: { key: string; value: string; updated_at: string }[] = [];
-    if (data.active) rows.push({ key: GATEWAY_KEYS.active, value: data.active, updated_at: now });
+    if (data.active) {
+      rows.push({ key: GATEWAY_KEYS.active, value: data.active, updated_at: now });
+      rows.push({ key: GATEWAY_KEYS.activeExplicit, value: "true", updated_at: now });
+    }
     if (data.enable) rows.push({ key: GATEWAY_KEYS[data.enable.gateway], value: String(data.enable.enabled), updated_at: now });
     if (rows.length) {
       const { error } = await supabaseAdmin.from("app_settings").upsert(rows);
