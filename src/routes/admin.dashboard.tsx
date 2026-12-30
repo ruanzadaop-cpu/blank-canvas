@@ -623,7 +623,7 @@ function NewYearThemeControl() {
       .then((settings) => {
         if (!cancelled) {
           setEnabled(settings.newYearThemeEnabled);
-          setOffline(settings.offline);
+          setOffline(settings.themeOffline);
         }
       })
       .catch(() => { if (!cancelled) setError(true); });
@@ -652,7 +652,7 @@ function NewYearThemeControl() {
       <div className="option-control-info">
         <h3>✨ Tema Especial de Ano-Novo</h3>
         <p className={enabled ? "is-active" : "is-blocked"}>
-          {enabled === null ? "Carregando..." : offline ? "INDISPONÍVEL — banco de dados pausado" : enabled ? "ATIVADO — decoração de Ano-Novo visível no site" : "DESATIVADO — tema original"}
+          {enabled === null ? "Carregando..." : offline ? "INDISPONÍVEL — armazenamento persistente não configurado" : enabled ? "ATIVADO — decoração de Ano-Novo visível no site" : "DESATIVADO — tema original"}
         </p>
         {error ? <p className="access-control-error" role="alert">Não foi possível salvar. Verifique sua sessão.</p> : null}
       </div>
