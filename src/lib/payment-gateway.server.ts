@@ -2,6 +2,7 @@ import { GATEWAY_IDS, type GatewayId, type GatewaySettings } from "./pix-types";
 
 export const GATEWAY_KEYS = {
   active: "gateway_active",
+  activeExplicit: "gateway_active_explicit",
   sigilopay: "gateway_sigilopay_enabled",
   cashinpay: "gateway_cashinpay_enabled",
   ironpay: "gateway_ironpay_enabled",
@@ -24,11 +25,11 @@ function isGateway(id: string | undefined): id is GatewayId {
 export function resolveGatewaySettings(rows: { key: string; value: string }[]): GatewaySettings {
   const map = new Map(rows.map((r) => [r.key, r.value]));
   const stored = map.get(GATEWAY_KEYS.active);
-  const on = (id: GatewayId) => map.has(GATEWAY_KEYS[id])
-    ? map.get(GATEWAY_KEYS[id]) === "true"
-    : !isGateway(stored) && id === DEFAULT_GATEWAY;
+  const hasExplicitChoice = map.get(GATEWAY_KEYS.activeExplicit) === "true";
+  const on = (id: GatewayId) => map.get(GATEWAY_KEYS[id]) === "true"
+    || (!hasExplicitChoice && id === DEFAULT_GATEWAY);
   return {
-    active: isGateway(stored) ? stored : DEFAULT_GATEWAY,
+    active: hasExplicitChoice && isGateway(stored) ? stored : DEFAULT_GATEWAY,
     enabled: { sigilopay: on("sigilopay"), cashinpay: on("cashinpay"), ironpay: on("ironpay"), lynxpay: on("lynxpay"), bspay: on("bspay"), gladepay: on("gladepay"), applyfy: on("applyfy"), masterfy: on("masterfy"), lxpay: on("lxpay") },
   };
 }
