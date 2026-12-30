@@ -31,6 +31,7 @@ describe("gateway settings", () => {
   it("activating SigiloPay never turns on or selects another gateway", () => {
     const settings = resolveGatewaySettings([
       { key: "gateway_active", value: "sigilopay" },
+      { key: "gateway_active_explicit", value: "true" },
       { key: "gateway_sigilopay_enabled", value: "true" },
       { key: "gateway_bspay_enabled", value: "false" },
     ]);
