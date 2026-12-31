@@ -116,7 +116,7 @@ function AdminPage() {
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
-              <button key={item.id} type="button" className={tab === item.id ? "active" : ""} onClick={() => setTab(item.id)}>
+              <button key={item.id} type="button" aria-current={tab === item.id ? "page" : undefined} className={tab === item.id ? "active" : ""} onClick={() => setTab(item.id)}>
                 <Icon aria-hidden="true" />
                 <span>{item.label}</span>
               </button>
@@ -542,7 +542,7 @@ function GuestsScreen() {
 
 function ProfileScreen({ onLogout }: { onLogout: () => Promise<void> }) {
   return (
-    <section className="admin-subscreen">
+    <section className="admin-subscreen admin-profile-screen">
       <ScreenTitle eyebrow="CONTA ADMINISTRATIVA" title="Perfil" />
       <div className="profile-admin-card"><div className="profile-admin-avatar">R</div><h2>Ruan</h2><p>Administrador principal</p><span><ShieldCheck /> Acesso verificado</span></div>
       <div className="profile-options"><button type="button"><User /> Dados do perfil <ChevronRight /></button><button type="button"><ShieldCheck /> Segurança <ChevronRight /></button></div>
@@ -582,11 +582,12 @@ function GatewaysControl() {
       <h3 className="option-control-heading">Gateways de Pagamento</h3>
       {offline ? <p className="depositors-note">Banco de dados pausado: o site gera Pix pela {GATEWAY_LABELS[view.active]}, sem opção de troca.</p> : null}
       {failed && !view ? <p className="depositors-note">Não foi possível carregar as gateways.</p> : null}
+      <div className="admin-gateway-grid">
       {GATEWAY_IDS.map((id) => {
         const enabled = view?.enabled[id] ?? false;
         const isActive = view?.active === id;
         return (
-          <div key={id} className="option-control-card">
+          <div key={id} className={`option-control-card admin-gateway-card${isActive ? " is-selected" : ""}`}>
             <div className="option-control-info">
               <h3>{GATEWAY_LABELS[id]}{isActive ? " — em uso no site" : ""}</h3>
               <p className={enabled ? "is-active" : "is-blocked"}>
@@ -607,6 +608,7 @@ function GatewaysControl() {
           </div>
         );
       })}
+      </div>
     </>
   );
 }

@@ -241,6 +241,92 @@ button, input { font: inherit; }
 @media (min-width: 700px) { .admin-app { padding-top: 22px; }.admin-shell { border-inline: 1px solid color-mix(in oklab, var(--admin-gold) 12%, transparent); box-shadow: 0 0 80px oklch(0 0 0 / 45%); }.chart-panel { min-height: 410px; }.admin-bottom-nav { padding-bottom: 9px; }.admin-subscreen { padding: 44px 28px; } }
 @media (prefers-reduced-motion: reduce) { .admin-login-backdrop, .admin-login-modal, .admin-view, .chart-line-glow, .guest-detail-overlay, .guest-detail-modal, .guest-confirm-spinner, .guest-success-check { animation: none; } }
 
+/* Administrative polish: scoped to the panel, never the public checkout. */
+.admin-app {
+  --admin-gold: oklch(0.79 0.105 85);
+  --admin-gold-bright: oklch(0.9 0.085 90);
+  --admin-ink: oklch(0.12 0.006 85);
+  --admin-panel: oklch(0.17 0.008 85);
+  --admin-copy: oklch(0.95 0.006 85);
+  --admin-muted: oklch(0.7 0.012 85);
+  --admin-line: oklch(0.31 0.016 85 / 60%);
+  --admin-success: oklch(0.78 0.12 155);
+  --admin-danger: oklch(0.75 0.14 30);
+  --admin-shadow: oklch(0 0 0 / 20%);
+  background: radial-gradient(ellipse at 80% 0%, color-mix(in oklab, var(--admin-gold) 7%, transparent), transparent 45rem), var(--admin-ink);
+  line-height: 1.5;
+}
+.admin-app::before { opacity: .025; }
+.admin-app .admin-shell { border: 0; box-shadow: none; }
+.admin-app .admin-header { margin: 0 20px; padding: 22px 0; gap: 14px; border-color: var(--admin-line); }
+.admin-app .admin-mini-avatar { border-radius: 14px; box-shadow: none; }
+.admin-app .admin-header div > span { color: var(--admin-muted); font-size: 10px; }
+.admin-app .admin-header div > strong { font-size: 16px; letter-spacing: .12em; }
+.admin-app .admin-live { padding: 7px 10px; border: 1px solid color-mix(in oklab, var(--admin-success) 20%, transparent); border-radius: 999px; color: var(--admin-success); background: color-mix(in oklab, var(--admin-success) 6%, transparent); }
+.admin-app .admin-subscreen { padding: 28px 20px 36px; }
+.admin-app .admin-screen-title { margin-bottom: 26px; }
+.admin-app .admin-screen-title span { color: var(--admin-muted); font-size: 10px; letter-spacing: .17em; }
+.admin-app .admin-screen-title h1 { margin: 6px 0 0; font-size: clamp(30px, 5vw, 40px); font-weight: 600; letter-spacing: -.035em; }
+.admin-app .balance-panel { margin: 24px 20px 16px; padding: 28px; border: 1px solid var(--admin-line); border-radius: 20px; background: linear-gradient(125deg, color-mix(in oklab, var(--admin-gold) 10%, var(--admin-panel)), var(--admin-panel)); }
+.admin-app .balance-panel h1 { font-size: clamp(36px, 8vw, 60px); letter-spacing: -.045em; }
+.admin-app .balance-label, .admin-app .btc-holding, .admin-app .btc-rate { color: var(--admin-muted); }
+.admin-app .chart-panel { margin: 0 20px; min-height: 330px; border: 1px solid var(--admin-line); border-radius: 20px; background: var(--admin-panel); }
+.admin-app .update-countdown strong { font-size: 24px; text-shadow: none; }
+.admin-app .market-cards { padding: 16px 20px 0; gap: 14px; }
+.admin-app .market-cards article, .admin-app .statement-summary, .admin-app .transfer-form, .admin-app .invite-card, .admin-app .profile-admin-card, .admin-app .profile-options { border-color: var(--admin-line); border-radius: 18px; background: var(--admin-panel); box-shadow: 0 8px 25px var(--admin-shadow); }
+.admin-app .market-cards article { padding: 20px; }
+.admin-app .demo-note { color: var(--admin-muted); font-size: 11px; margin: 16px 24px; }
+.admin-app .admin-bottom-nav { border-color: var(--admin-line); background: color-mix(in oklab, var(--admin-ink) 96%, transparent); box-shadow: 0 -4px 20px var(--admin-shadow); }
+.admin-app .admin-bottom-nav button { color: var(--admin-muted); border-radius: 12px; transition: background .2s, color .2s; }
+.admin-app .admin-bottom-nav button.active { color: var(--admin-gold-bright); background: color-mix(in oklab, var(--admin-gold) 10%, transparent); text-shadow: none; }
+.admin-app .admin-bottom-nav button.active svg { filter: none; }
+.admin-app button:focus-visible, .admin-app input:focus-visible { outline: 2px solid var(--admin-gold); outline-offset: 4px; }
+.admin-app .guest-tabs { padding: 5px; border: 1px solid var(--admin-line); border-radius: 14px; background: var(--admin-panel); }
+.admin-app .guest-tabs button { min-height: 46px; border-radius: 10px; }
+.admin-app .depositors-title { font-size: 12px; letter-spacing: .1em; }
+.admin-app .depositors-note { color: var(--admin-muted); font-size: 12px; line-height: 1.7; }
+.admin-app .depositor-card { border: 1px solid var(--admin-line); border-radius: 16px; background: var(--admin-panel); box-shadow: 0 6px 20px var(--admin-shadow); }
+.admin-app .depositor-summary { padding: 22px; gap: 9px; }
+.admin-app .depositor-name { color: var(--admin-copy); font-size: 17px; }
+.admin-app .depositor-row { color: var(--admin-muted); font-size: 12px; font-weight: 400; overflow-wrap: anywhere; }
+.admin-app .depositor-row b { color: var(--admin-copy); font-weight: 600; }
+.admin-app .depositor-row b.gold { color: var(--admin-gold-bright); text-shadow: none; }
+.admin-app .depositor-row b.green { color: var(--admin-success); text-shadow: none; }
+.admin-app .profile-admin-card { padding: 26px; }
+.admin-app .profile-admin-avatar { width: 64px; height: 64px; font-size: 26px; box-shadow: none; border-width: 1px; }
+.admin-app .profile-admin-card p { color: var(--admin-muted); }
+.admin-app .option-control-heading { margin: 36px 0 16px; color: var(--admin-copy); font-size: 19px; letter-spacing: -.02em; }
+.admin-app .option-control-card { gap: 12px; padding: 20px; margin-top: 12px; border: 1px solid var(--admin-line); border-radius: 16px; background: var(--admin-panel); box-shadow: none; }
+.admin-app .option-control-info { min-width: 0; }
+.admin-app .option-control-info h3 { color: var(--admin-copy); font-size: 14px; line-height: 1.5; }
+.admin-app .option-control-info p { font-size: 10px; line-height: 1.6; letter-spacing: .04em; }
+.admin-app .option-control-info .is-active { color: var(--admin-success); }
+.admin-app .option-control-info .is-blocked { color: var(--admin-muted); }
+.admin-app .option-control-toggle { min-height: 42px; border-radius: 9px; box-shadow: none; font-size: 10px; letter-spacing: .04em; }
+.admin-app .admin-gateway-grid { display: grid; gap: 12px; }
+.admin-app .admin-gateway-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; margin: 0; }
+.admin-app .admin-gateway-card .option-control-info { grid-column: 1 / -1; margin-bottom: 6px; }
+.admin-app .admin-gateway-card.is-selected { border-color: color-mix(in oklab, var(--admin-gold) 65%, transparent); background: linear-gradient(135deg, color-mix(in oklab, var(--admin-gold) 7%, var(--admin-panel)), var(--admin-panel)); }
+.admin-app .admin-gateway-card .option-control-toggle { width: 100%; }
+.admin-app .admin-gateway-card .option-control-toggle:only-of-type { grid-column: 1 / -1; }
+.admin-app .admin-logout { margin-top: 28px; color: var(--admin-danger); background: color-mix(in oklab, var(--admin-danger) 6%, transparent); border-color: color-mix(in oklab, var(--admin-danger) 20%, transparent); }
+@media (min-width: 640px) { .admin-app .admin-gateway-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) {
+  .admin-app { padding: 0 36px 40px 236px; }
+  .admin-app .admin-shell { width: min(100%, 1040px); }
+  .admin-app .admin-header { margin-inline: 28px; padding-block: 28px; }
+  .admin-app .admin-subscreen { padding: 32px 28px; }
+  .admin-app .admin-bottom-nav { top: 0; bottom: 0; right: auto; width: 210px; padding: 110px 16px 24px; border-top: 0; border-right: 1px solid var(--admin-line); box-shadow: none; }
+  .admin-app .admin-bottom-nav::before { content: "BCRYPTO / ADM"; position: absolute; top: 36px; left: 26px; color: var(--admin-gold-bright); font-size: 13px; font-weight: 700; letter-spacing: .12em; }
+  .admin-app .admin-nav-inner { grid-template-columns: 1fr; gap: 10px; }
+  .admin-app .admin-bottom-nav button { display: flex; justify-content: flex-start; gap: 13px; padding: 0 16px; min-height: 52px; font-size: 13px; font-weight: 500; }
+  .admin-app .btc-dashboard { display: grid; grid-template-columns: 1fr 1fr; padding: 28px; gap: 20px; }
+  .admin-app .balance-panel { margin: 0; grid-column: 1 / -1; }
+  .admin-app .chart-panel { margin: 0; }
+  .admin-app .market-cards { padding: 0; grid-template-columns: 1fr; }
+  .admin-app .demo-note { grid-column: 1 / -1; margin: 0; text-align: left; }
+}
+
 .dark {
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
